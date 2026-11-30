@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-30
+
+### The third release
+
+Both packages on crates.io at 0.3.0. A repository that depends on others the sentinel watches finds them up to date,
+whatever the order of the visits: before a run, the clone of every other watched repository is made if missing and
+fetched, unless it was last found unreachable. If cargo still cannot get a dependency, that says nothing about the
+commit: the run is not published, and is tried again, at most 6 hours later, until the dependency can be had.
+`sentinel4rust-core`'s API changes where Added says, as a 0.x minor release may; `rust-version` stays at 1.91.
+
 ### Added
 - `[workspace.metadata.ripe4rust]` names `just stage1` and `just stage2` as the gates an upgrade has to pass, for
   ripe4rust, and `just ripe` runs `cargo ripe4rust plan`: which upgrades are ripe, none applied.
