@@ -6,9 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-30
+
+### The third release
+
+Both packages on crates.io at 0.3.0. A repository that depends on others the sentinel watches finds them up to date,
+whatever the order of the visits: before a run, the clone of every other watched repository is made if missing and
+fetched, unless it was last found unreachable. If cargo still cannot get a dependency, that says nothing about the
+commit: the run is not published, and is tried again, at most 6 hours later, until the dependency can be had.
+`sentinel4rust-core`'s API changes where Added says, as a 0.x minor release may; `rust-version` stays at 1.91.
+
 ### Added
 - `[workspace.metadata.ripe4rust]` names `just stage1` and `just stage2` as the gates an upgrade has to pass, for
   ripe4rust, and `just ripe` runs `cargo ripe4rust plan`: which upgrades are ripe, none applied.
+- `RepoSource::update_clone`, `RunOutcome::DependencyMissing` and `MissingDependencyClassifier`, for the two fixes
+  below. **Breaking, for the library:** a `RepoSource` has one more method to implement, and `RunOutcome` one more
+  variant to match.
+
+### Fixed
+- A commit whose build needed another watched repository could fail because that repository's clone did not exist
+  yet, or had not been fetched since the locked commit was pushed. Now, before a run, the clone of every other watched
+  repository is made if missing and fetched, unless it was last found unreachable.
+- Such a failure was published as `baseline-failed`, so that commit was never run again. A baseline that fails because
+  cargo could not get a dependency now backs off, with the reason in the journal. It is never published, and runs again
+  until the dependency can be had. A dependency that arrived and is wrong is still a `baseline-failed`.
 
 ### Changed
 - The xtask takes its gates from serge4rust 0.3.2, on crates.io: every gate, the stage, the runner, the failures, the

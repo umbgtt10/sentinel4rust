@@ -30,6 +30,15 @@ use std::time::Duration;
 // Every run takes this long on the fake clock.
 pub const RUN_SECONDS: i64 = 60;
 
+// A clone brought up to date, and how many syncs were still queued and runs
+// already made when it was.
+#[derive(Debug, PartialEq, Eq)]
+pub struct CloneUpdate {
+    pub repo: String,
+    pub syncs_left: usize,
+    pub runs_made: usize,
+}
+
 // A fake for every contract the sentinel talks to: no git, no cargo, no
 // sleeping. Syncs, runs and re-checks answer from queues -- a re-check with
 // none queued confirms every mutant it was given --; everything else is
@@ -43,6 +52,8 @@ pub struct World {
     pub clock_reads: Cell<usize>,
     pub clock_limit: Cell<Option<usize>>,
     pub syncs: RefCell<VecDeque<Result<Snapshot, SyncError>>>,
+    pub clone_updates: RefCell<Vec<CloneUpdate>>,
+    pub clone_update_error: RefCell<Option<SyncError>>,
     pub discoveries: RefCell<VecDeque<Result<Vec<DiscoveredRepo>, DiscoveryError>>>,
     pub checkout_error: RefCell<Option<CheckoutError>>,
     pub checkouts: Cell<usize>,
@@ -92,6 +103,15 @@ impl RepoSource for World {
             .borrow_mut()
             .pop_front()
             .unwrap_or_else(|| panic!("unexpected sync of {}", repo.name))
+    }
+
+    fn update_clone(&self, repo: &OnboardedRepo) -> Result<(), SyncError> {
+        self.clone_updates.borrow_mut().push(CloneUpdate {
+            repo: repo.name.clone(),
+            syncs_left: self.syncs.borrow().len(),
+            runs_made: self.run_calls.borrow().len(),
+        });
+        self.clone_update_error.borrow().clone().map_or(Ok(()), Err)
     }
 
     fn checkout(&self, _: &OnboardedRepo, _: &CommitHash) -> Result<String, CheckoutError> {

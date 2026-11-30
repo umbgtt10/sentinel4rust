@@ -3,7 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use sentinel4rust::model::commit_hash::CommitHash;
+use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
+use sentinel4rust::model::round_step::RoundStep;
+use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::model::skip_reason::SkipReason;
 use sentinel4rust::model::timestamp::Timestamp;
 use sentinel4rust::patrol::next::Next;
 use sentinel4rust::patrol::patrol_constants::MAX_BACKOFF;
@@ -11,6 +15,10 @@ use sentinel4rust::patrol::schedule::Schedule;
 use std::time::Duration;
 
 const PAUSE: Duration = Duration::from_secs(300);
+
+fn head(c: char) -> CommitHash {
+    CommitHash::parse(&c.to_string().repeat(40)).unwrap()
+}
 
 fn repos(names: &[&str]) -> Vec<OnboardedRepo> {
     names
@@ -103,6 +111,105 @@ fn tool_failure_counts_per_commit() {
     assert_eq!(s.tool_failure("a", &h2), 1);
     s.clear_tool_failures("a");
     assert_eq!(s.tool_failure("a", &h2), 1);
+}
+
+// What a missing dependency says is not about the commit, so it waits however
+// often it happens, and is not counted as the tool failing.
+#[test]
+fn unpublished_of_a_missing_dependency_always_backs_off_and_counts_nothing() {
+    // Arrange
+    let mut schedule = Schedule::new(PAUSE);
+    let missing = RunOutcome::DependencyMissing {
+        reason: "failed to get `dependency`".to_string(),
+    };
+
+    // Act
+    let steps: Vec<Option<RoundStep>> = (0..4)
+        .map(|_| schedule.unpublished("a", &head('a'), &missing, t(0)))
+        .collect();
+    let counted = schedule.tool_failure("a", &head('a'));
+
+    // Assert
+    let backed_off = Some(RoundStep::BackedOff {
+        reason: "failed to get `dependency`".to_string(),
+    });
+    assert_eq!(steps, vec![backed_off; 4]);
+    assert_eq!(counted, 1);
+}
+
+#[test]
+fn unpublished_of_a_missing_toolchain_skips_and_clears_the_back_off() {
+    // Arrange
+    let mut schedule = Schedule::new(PAUSE);
+    let now = t(0);
+    schedule.failed("a", now);
+    let missing = RunOutcome::ToolchainMissing {
+        message: "toolchain is not installed".to_string(),
+    };
+
+    // Act
+    let step = schedule.unpublished("a", &head('a'), &missing, now);
+
+    // Assert
+    assert_eq!(
+        step,
+        Some(RoundStep::Skipped {
+            reason: SkipReason::ToolchainMissing {
+                message: "toolchain is not installed".to_string()
+            }
+        })
+    );
+    assert_eq!(schedule.next(&repos(&["a"]), now), Next::Visit(0));
+}
+
+// The third on one commit is for publishing, and adds no back-off of its own.
+#[test]
+fn unpublished_of_a_tool_failure_backs_off_until_the_third_on_a_commit() {
+    // Arrange
+    let mut schedule = Schedule::new(PAUSE);
+    let failed = RunOutcome::ToolFailed {
+        reason: "exited with 70".to_string(),
+        log_tail: String::new(),
+    };
+
+    // Act
+    let steps: Vec<Option<RoundStep>> = ['a', 'a', 'a', 'b']
+        .map(|commit| schedule.unpublished("a", &head(commit), &failed, t(0)))
+        .to_vec();
+
+    // Assert
+    let backed_off = Some(RoundStep::BackedOff {
+        reason: "exited with 70".to_string(),
+    });
+    assert_eq!(
+        steps,
+        [backed_off.clone(), backed_off.clone(), None, backed_off]
+    );
+}
+
+#[test]
+fn unpublished_of_what_is_to_be_published_is_none() {
+    // Arrange
+    let mut schedule = Schedule::new(PAUSE);
+    let now = t(0);
+    let outcomes = [
+        RunOutcome::BaselineFailed {
+            log_tail: String::new(),
+        },
+        RunOutcome::Completed {
+            counts: MutantCounts::default(),
+            missed: vec![],
+            timed_out: vec![],
+            test_timeout_seconds: None,
+        },
+    ];
+
+    // Act
+    let steps = outcomes.map(|outcome| schedule.unpublished("a", &head('a'), &outcome, now));
+
+    // Assert
+    assert_eq!(steps, [None, None]);
+    assert_eq!(schedule.next(&repos(&["a"]), now), Next::Visit(0));
 }
 
 #[test]

@@ -45,7 +45,10 @@ token it mints itself. Writing results stays as it was: the one write deploy key
   rule: `https://github.com/<owner>/` is fetched from `file://<work_dir>/repos/` (git finds `<name>.git` from
   `<name>`), and `~sentinel/.cargo/config.toml` sets `net.git-fetch-with-cli`, so cargo fetches with git, which
   follows it. A build in the run unit resolves a git dependency on any watched repository of the owner's through the
-  sentinel's clone of it, holding no key; the clone keeps the branch at `refs/heads/<branch>` for this. The rule
+  sentinel's clone of it, holding no key; the clone keeps the branch at `refs/heads/<branch>` for this. Before a run,
+  once the tested commit is known, every other watched repository's clone is made if missing and fetched, so what that
+  commit locks on a watched branch is there whatever the order of the visits; one last found unreachable is left to
+  its own visit. The rule
   applies in the run unit only, so the service's own https fetches go to GitHub.
 
 ## Forcing constraints / Evidence

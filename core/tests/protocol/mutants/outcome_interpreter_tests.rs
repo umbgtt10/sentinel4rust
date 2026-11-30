@@ -21,6 +21,29 @@ fn interpreter() -> OutcomeInterpreter {
 }
 
 #[test]
+fn interpret_a_baseline_without_a_dependency_is_a_missing_dependency() {
+    // Arrange
+    let none = &InMemoryMutantsOut::default();
+    let result = CommandResult::Exited {
+        code: Some(4),
+        stdout: "error: failed to download from `http://crates.example/dl`\n".to_string(),
+        stderr: "ERROR cargo build failed in an unmutated tree, so no mutants were tested"
+            .to_string(),
+    };
+
+    // Act
+    let outcome = interpreter().interpret(&result, none);
+
+    // Assert
+    assert_eq!(
+        outcome,
+        RunOutcome::DependencyMissing {
+            reason: "failed to download from `http://crates.example/dl`".to_string()
+        }
+    );
+}
+
+#[test]
 fn interpret_each_exit_code_follows_the_table() {
     // Arrange
     let none = &InMemoryMutantsOut::default();

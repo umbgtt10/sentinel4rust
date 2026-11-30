@@ -3,7 +3,7 @@
 What `sentinel4rust` does today. For why, see [ADRs/](ADRs/README.md); for how, [ARCHITECTURE.md](ARCHITECTURE.md);
 for what changed, [CHANGELOG.md](../CHANGELOG.md); for what is known to be missing, [OPEN_POINTS.md](OPEN_POINTS.md).
 
-## 0.2.0
+## 0.3.0
 
 ### The loop
 
@@ -52,6 +52,11 @@ for what changed, [CHANGELOG.md](../CHANGELOG.md); for what is known to be missi
 - Exit 0, 2 and 3 publish `completed`, with counts and lists read from `mutants.out`; exit 4 reruns once at once and,
   a second time, publishes `baseline-failed`; anything else backs off, and the third tool failure on one commit
   publishes `tool-failed`
+- Before a run, the clone of every other watched repository is made if missing and fetched, unless it was last found
+  unreachable, so a build finds what its commit locks on their branches
+- A baseline that fails because cargo could not get a dependency (a repository, a locked commit, a registry, a crate)
+  backs off with cargo's reason, is never published, and runs again until it can be had; one that arrived and is wrong
+  is a `baseline-failed`
 - Every command has a deadline and is killed with its whole process group: git talking to the remote 5 minutes,
   other git 1 minute, the run `run_timeout_hours`
 - Failing runs keep the last 200 lines and at most 16 KiB of their output

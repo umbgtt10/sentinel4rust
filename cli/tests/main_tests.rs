@@ -159,9 +159,13 @@ impl Bench {
         )
     }
 
+    fn once(&self, stub_exit: &str, use_stub: bool) -> Output {
+        self.once_command(stub_exit, use_stub).output().unwrap()
+    }
+
     // The service runs cargo-mutants without the gates' `RUSTFLAGS=-D warnings`,
     // under which a mutant leaving a parameter unused would not build.
-    fn once(&self, stub_exit: &str, use_stub: bool) -> Output {
+    fn once_command(&self, stub_exit: &str, use_stub: bool) -> Command {
         let path = if use_stub {
             format!(
                 "{}:{}",
@@ -171,13 +175,13 @@ impl Bench {
         } else {
             env::var("PATH").unwrap()
         };
-        Command::new(env!("CARGO_BIN_EXE_sentinel4rust"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_sentinel4rust"));
+        command
             .args(["--roster", &self.roster.to_string_lossy(), "--once"])
             .env("PATH", path)
             .env("STUB_EXIT", stub_exit)
-            .env_remove("RUSTFLAGS")
-            .output()
-            .unwrap()
+            .env_remove("RUSTFLAGS");
+        command
     }
 }
 
@@ -393,6 +397,48 @@ fn once_real_cargo_mutants_on_a_red_fixture_publishes_baseline_failed() {
         &["ls-tree", "-r", "--name-only", "main"],
     );
     assert!(!files.contains("missed.txt"), "{files}");
+}
+
+// The real cargo's words, through the real cargo-mutants: the dependency's
+// repository is not there, so there is nothing to say about the commit. It has
+// a cargo home of its own: cargo holds its home's lock while it tries again,
+// and the other fixtures, run beside this one, would wait past their timeouts.
+#[test]
+#[ignore = "stage 2: needs cargo-mutants installed"]
+fn once_real_cargo_mutants_without_a_dependency_backs_off_and_publishes_nothing() {
+    // Arrange
+    assert!(has_cargo_mutants(), "cargo-mutants is not installed");
+    let bench = Bench::new();
+    let dependency = format!(
+        "dependency = {{ git = \"file://{}/nowhere\", branch = \"main\" }}\n",
+        bench.origin.root.path().display()
+    );
+    bench.origin.commit(&[
+        (
+            "Cargo.toml",
+            &format!(
+                "[package]\nname = \"fixture_alone\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n{dependency}"
+            ),
+        ),
+        (".cargo/mutants.toml", "timeout_multiplier = 3.0\n"),
+        ("src/lib.rs", FIXTURE_LIB),
+    ]);
+
+    // Act
+    let output = bench
+        .once_command("", false)
+        .env("CARGO_HOME", bench.work.path().join("cargo-home"))
+        .output()
+        .unwrap();
+
+    // Assert
+    assert_eq!(output.status.code(), Some(1), "{}", stdout(&output));
+    assert!(
+        stdout(&output).contains("failed to get `dependency` as a dependency of package"),
+        "{}",
+        stdout(&output)
+    );
+    assert_eq!(bench.results.remote_ref("refs/heads/main"), "");
 }
 
 #[test]

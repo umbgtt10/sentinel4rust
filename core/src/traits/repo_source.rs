@@ -17,6 +17,8 @@ use crate::model::timestamp::Timestamp;
 pub trait RepoSource {
     /// Clones if needed, fetches, and reads the branch's commit and the recorded result.
     fn sync(&self, repo: &OnboardedRepo) -> Result<Snapshot, SyncError>;
+    /// Clones if needed and fetches the branch, for the builds of the repositories that depend on it.
+    fn update_clone(&self, repo: &OnboardedRepo) -> Result<(), SyncError>;
     /// Creates a detached checkout of `head` that nobody works in; returns its path.
     fn checkout(&self, repo: &OnboardedRepo, head: &CommitHash) -> Result<String, CheckoutError>;
     /// Removes the checkout, whatever state it is in.

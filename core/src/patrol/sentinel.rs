@@ -17,12 +17,12 @@ use crate::model::mutant_key::MutantKey;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::onboarding::roster::Roster;
 use crate::model::round_step::RoundStep;
-use crate::model::run_outcome::RunOutcome;
 use crate::model::skip_reason::SkipReason;
 use crate::model::snapshot::Snapshot;
 use crate::model::sync_error::SyncError;
 use crate::model::timestamp::Timestamp;
 use crate::patrol::baseline_retry::BaselineRetry;
+use crate::patrol::clone_updates::CloneUpdates;
 use crate::patrol::dependencies::Dependencies;
 use crate::patrol::discovery_refresh::DiscoveryRefresh;
 use crate::patrol::journal_line::JournalLine;
@@ -30,8 +30,6 @@ use crate::patrol::next::Next;
 use crate::patrol::publication_builder::PublicationBuilder;
 use crate::patrol::schedule::Schedule;
 
-/// Tool failures on one commit before `tool-failed` is published.
-const MAX_TOOL_FAILURES: u32 = 3;
 /// Never sleep less than this, so a clock that does not move cannot spin the loop.
 const MIN_SLEEP: Duration = Duration::from_secs(1);
 
@@ -41,6 +39,7 @@ pub struct Sentinel {
     refresh: DiscoveryRefresh,
     deps: Dependencies,
     schedule: Schedule,
+    clones: CloneUpdates,
     retry: BaselineRetry,
     currency: RecordCurrency,
 }
@@ -50,6 +49,7 @@ impl Sentinel {
     /// current (`None`: the installed version could not be read, and decides nothing).
     pub fn new(roster: Roster, deps: Dependencies, cargo_mutants_version: Option<String>) -> Self {
         let schedule = Schedule::new(roster.pause);
+        let clones = CloneUpdates::new(deps.source.clone());
         let retry = BaselineRetry::new(deps.source.clone(), deps.runner.clone());
         let currency = RecordCurrency::new(roster.config_version, cargo_mutants_version);
         let refresh = DiscoveryRefresh::new(&roster, deps.discovery.clone(), deps.journal.clone());
@@ -58,6 +58,7 @@ impl Sentinel {
             refresh,
             deps,
             schedule,
+            clones,
             retry,
             currency,
         }
@@ -119,21 +120,11 @@ impl Sentinel {
             }
         };
         let finished = self.deps.clock.now();
-        if let RunOutcome::ToolchainMissing { message } = &run.outcome {
-            self.schedule.succeeded(name);
-            return RoundStep::Skipped {
-                reason: SkipReason::ToolchainMissing {
-                    message: message.clone(),
-                },
-            };
-        }
-        if let RunOutcome::ToolFailed { reason, .. } = &run.outcome
-            && self.schedule.tool_failure(name, &head) < MAX_TOOL_FAILURES
+        if let Some(step) = self
+            .schedule
+            .unpublished(name, &head, &run.outcome, finished)
         {
-            self.schedule.failed(name, finished);
-            return RoundStep::BackedOff {
-                reason: reason.clone(),
-            };
+            return step;
         }
         let publication = PublicationBuilder::new(self.roster.config_version).build(
             &run,
@@ -234,6 +225,8 @@ impl Sentinel {
             self.schedule.succeeded(name);
             return RoundStep::Skipped { reason };
         }
+        self.clones
+            .before_a_run_of(repo, self.refresh.repos(), &self.schedule);
         self.run_and_publish(repo, head, &previous_missed)
     }
 }

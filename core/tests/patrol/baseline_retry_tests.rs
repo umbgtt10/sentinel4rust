@@ -166,6 +166,28 @@ fn run_with_new_survivors_rechecks_exactly_them_once_in_the_checkout() {
     assert_eq!(world.removals.get(), 1);
 }
 
+// A second run at once is for a flaky test. A dependency that is not there has
+// to be waited for.
+#[test]
+fn run_without_a_dependency_is_not_run_again_at_once() {
+    // Arrange
+    let world = Rc::new(World::default());
+    let missing = RunOutcome::DependencyMissing {
+        reason: "failed to get `dependency`".to_string(),
+    };
+    world.queue_run(missing.clone());
+
+    // Act
+    let run = retry(&world)
+        .run(&repo(), &head(), Duration::from_secs(60), &[])
+        .unwrap();
+
+    // Assert
+    assert_eq!(run.outcome, missing);
+    assert_eq!(world.run_calls.borrow().len(), 1);
+    assert_eq!(world.removals.get(), 1);
+}
+
 #[test]
 fn run_without_new_survivors_rechecks_nothing() {
     // Arrange
