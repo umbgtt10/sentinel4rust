@@ -28,7 +28,7 @@ be observed yet, that it is to be verified on the machine. Recorded 2026-10-24. 
 | 19 | restarting the service leaves a run in the run unit running | closed in the unit; prove on the machine |
 | 20 | the ruleset covers branches, not tags | closed: no rulesets; the key writes the results repository only |
 | 21 | the deploy key depends on the GitHub CLI's authorization | recorded |
-| 22 | a git dependency on an unwatched repository of the owner's fails in the run unit | recorded |
+| 22 | a git dependency on an unwatched repository of the owner's fails in the run unit | order and lasting record fixed; the rest recorded |
 
 ---
 
@@ -373,10 +373,21 @@ The run unit's git configuration (`ADR-GithubAppDiscovery`) sends every `https:/
 sentinel's clones, whichever repository it names. A repository of the owner's that is not watched -- no
 `.cargo/mutants.toml`, archived, or not covered by the App's installation -- has no clone, so a watched repository
 depending on it as a git dependency fails its baseline in the unit, where before it was fetched from GitHub with no
-credential when public. Build order is not guaranteed either: a dependant visited before its dependency's first clone
-exists fails, backs off, and succeeds on a later visit.
+credential when public. Build order is not guaranteed either. This entry said that a dependant visited before its
+dependency's first clone exists "fails, backs off, and succeeds on a later visit". It did not: the failure was
+published as `baseline-failed`, which made the commit current, so it was never run again.
 
-**Recorded.** No watched repository depends on an unwatched one of the owner's today: etheram-ibft and etheram-raft
-depend on etheram-core, which is watched. Should one, either the dependency gets a `.cargo/mutants.toml` -- even one
-that excludes all its code is enough to be cloned -- or the rule is narrowed in `run-unit.gitconfig` to the
+It happened. From 2026-11-16 to 2026-11-29, all 12 runs of three watched repositories failed this way. In 10, the
+dependency was not watched yet, or was first visited after them. In 2, the locked commit was on a branch that no clone
+keeps.
+
+**Order and record: fixed on 2026-11-30.** Before a run, every other watched repository's clone is made if missing and
+fetched. A baseline that fails because cargo could not get a dependency backs off, is never published, and runs again
+until it can be had (`ADR-ResultsFailuresAndBackOff`).
+
+**Recorded, still:** a clone keeps one branch, so a commit locked on any other cannot be had, and neither can an
+unwatched repository of the owner's. Either backs off, at most 6 hours at a time, until it is put right. The journal
+gives the reason, `--status` exits 1 after `stale_after_hours`, and the results repository does not show it. For the
+first, lock a commit on the watched branch. For the second, either the dependency gets a `.cargo/mutants.toml` -- even
+one that excludes all its code is enough to be cloned -- or the rule is narrowed in `run-unit.gitconfig` to the
 repositories that are watched.

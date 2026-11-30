@@ -27,6 +27,12 @@ pub enum RunOutcome {
         /// The end of the run's output.
         log_tail: String,
     },
+    /// cargo could not get a dependency the unmutated tree needs, which says nothing about the commit: exit 4, with
+    /// cargo's words for it.
+    DependencyMissing {
+        /// What cargo could not get, and why: one line.
+        reason: String,
+    },
     /// rustc does not run in the checkout -- its `rust-toolchain.toml` names a toolchain the machine lacks --, so
     /// cargo-mutants was not started.
     ToolchainMissing {

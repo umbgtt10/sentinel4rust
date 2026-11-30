@@ -128,6 +128,11 @@ impl RepoSource for GitCli {
         })
     }
 
+    fn update_clone(&self, repo: &OnboardedRepo) -> Result<(), SyncError> {
+        let dir = self.clone.ensure(repo)?;
+        self.fetch(&dir, repo)
+    }
+
     fn checkout(&self, repo: &OnboardedRepo, head: &CommitHash) -> Result<String, CheckoutError> {
         self.remove_checkout(repo);
         self.worktree

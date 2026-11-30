@@ -4,6 +4,7 @@
 
 // The loop with a fake for every contract: no git, no cargo, no sleeping.
 
+use crate::support::world::CloneUpdate;
 use crate::support::world::World;
 use sentinel4rust::model::branch::branch_constants::KIND_FULL;
 use sentinel4rust::model::branch::branch_layout::BranchLayout;
@@ -55,6 +56,12 @@ fn completed(missed: &[&str]) -> RunOutcome {
         missed: missed.iter().map(ToString::to_string).collect(),
         timed_out: vec![],
         test_timeout_seconds: None,
+    }
+}
+
+fn dependency_missing() -> RunOutcome {
+    RunOutcome::DependencyMissing {
+        reason: "failed to get `dependency`".to_string(),
     }
 }
 
@@ -183,6 +190,32 @@ fn run_forever_steps_until_something_stops_it() {
     assert!(stopped.is_err());
     assert_eq!(w.pauses.borrow().as_slice(), [PAUSE, PAUSE]);
     assert_eq!(w.lines.borrow().len(), 2);
+}
+
+// What a build reads of the owner's other repositories comes from their
+// clones. A head only names commits pushed before it, so the clones are
+// brought up to date after it is known, and before it is run.
+#[test]
+fn run_once_brings_every_other_clone_up_to_date_between_the_sync_and_the_run() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a", "b", "c"]);
+    let recorded = || Ok(snapshot(&hash('b'), Some(record_for(&hash('b'), 1)), &[]));
+    w.queue_sync(recorded());
+    w.queue_sync(Ok(snapshot(&hash('a'), None, &[])));
+    w.queue_sync(recorded());
+    w.queue_run(completed(&[]));
+
+    // Act
+    let steps = s.run_once();
+
+    // Assert
+    assert!(matches!(steps[1], RoundStep::Published { .. }));
+    let update = |repo: &str| CloneUpdate {
+        repo: repo.to_string(),
+        syncs_left: 1,
+        runs_made: 0,
+    };
+    assert_eq!(*w.clone_updates.borrow(), [update("a"), update("c")]);
 }
 
 #[test]
@@ -487,6 +520,26 @@ fn run_once_transient_failures_back_off() {
     assert!(matches!(s.run_once()[0], RoundStep::Published { .. }));
 }
 
+// Nothing to run, nothing to bring up to date: a visit costs one fetch.
+#[test]
+fn run_once_unchanged_main_leaves_the_other_clones_alone() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a", "b"]);
+    for _ in 0..2 {
+        w.queue_sync(Ok(snapshot(
+            &hash('a'),
+            Some(record_for(&hash('a'), 1)),
+            &[],
+        )));
+    }
+
+    // Act
+    s.run_once();
+
+    // Assert
+    assert!(w.clone_updates.borrow().is_empty());
+}
+
 #[test]
 fn run_once_unchanged_main_publishes_nothing() {
     // Arrange
@@ -591,6 +644,82 @@ fn run_once_unreadable_is_logged_once_never_run_and_recovers() {
         names,
         ["step=unreadable", "step=unchanged", "step=unreadable"]
     );
+}
+
+// Another repository's clone that cannot be brought up to date is its own
+// visit's to report: this one may not need it.
+#[test]
+fn run_once_with_a_clone_that_cannot_be_updated_runs_all_the_same() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a", "b"]);
+    *w.clone_update_error.borrow_mut() = Some(SyncError::Transient("timed out".to_string()));
+    w.queue_sync(Ok(snapshot(&hash('a'), None, &[])));
+    w.queue_sync(Ok(snapshot(
+        &hash('b'),
+        Some(record_for(&hash('b'), 1)),
+        &[],
+    )));
+    w.queue_run(completed(&[]));
+
+    // Act
+    let steps = s.run_once();
+
+    // Assert
+    assert!(matches!(steps[0], RoundStep::Published { .. }));
+    assert_eq!(w.clone_updates.borrow().len(), 1);
+}
+
+// It says nothing about the commit, so there is never a record of it, which
+// would keep the commit from being run again: past the third failure too,
+// where a tool failure is published. Once the dependency is there, it runs.
+#[test]
+fn run_once_with_a_missing_dependency_publishes_nothing_until_it_is_there() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a"]);
+    let head = hash('a');
+    for _ in 0..5 {
+        w.queue_sync(Ok(snapshot(&head, None, &[])));
+        w.queue_run(dependency_missing());
+    }
+    w.queue_sync(Ok(snapshot(&head, None, &[])));
+    w.queue_run(completed(&[]));
+
+    // Act
+    let failed: Vec<RoundStep> = (0..5).flat_map(|_| s.run_once()).collect();
+    let published_while_missing = w.publishes.borrow().len();
+    let found = s.run_once();
+
+    // Assert
+    let backed_off = RoundStep::BackedOff {
+        reason: "failed to get `dependency`".to_string(),
+    };
+    assert_eq!(failed, vec![backed_off; 5]);
+    assert_eq!(published_while_missing, 0);
+    assert!(matches!(
+        found[0],
+        RoundStep::Published {
+            outcome: OutcomeKind::Completed,
+            ..
+        }
+    ));
+}
+
+// One found unreachable waits for its own next visit: trying it before every
+// run could cost the network's whole deadline each time.
+#[test]
+fn run_once_with_an_unreachable_repository_does_not_update_its_clone() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a", "b"]);
+    w.queue_sync(Err(SyncError::Unreachable("gone".to_string())));
+    w.queue_sync(Ok(snapshot(&hash('b'), None, &[])));
+    w.queue_run(completed(&[]));
+
+    // Act
+    let steps = s.run_once();
+
+    // Assert
+    assert!(matches!(steps[1], RoundStep::Published { .. }));
+    assert!(w.clone_updates.borrow().is_empty());
 }
 
 #[test]
@@ -733,6 +862,25 @@ fn step_waits_out_the_back_off() {
     // Assert
     assert_eq!(w.pauses.borrow().as_slice(), [PAUSE, PAUSE * 2]);
     assert!(w.syncs.borrow().is_empty());
+}
+
+#[test]
+fn step_waits_out_the_back_off_after_a_missing_dependency() {
+    // Arrange
+    let (mut s, w) = sentinel(&["a"]);
+    for _ in 0..2 {
+        w.queue_sync(Ok(snapshot(&hash('a'), None, &[])));
+        w.queue_run(dependency_missing());
+    }
+
+    // Act
+    for _ in 0..4 {
+        s.step();
+    }
+
+    // Assert
+    assert_eq!(w.run_calls.borrow().len(), 2);
+    assert_eq!(*w.pauses.borrow(), [PAUSE, PAUSE * 2]);
 }
 
 #[test]

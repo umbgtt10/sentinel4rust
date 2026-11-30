@@ -149,8 +149,8 @@ environment, never a command line, and never the run unit.
 with `[net] git-fetch-with-cli = true` in `~/.cargo/config.toml`, so cargo fetches with git, which follows it. A build
 in the run unit gets a git dependency on any watched repository of the owner's -- private ones included -- from the
 sentinel's clone of it, which keeps the branch at `refs/heads/<branch>` for this, holding no key. The dependency's
-locked commit must be on that branch; a dependency on a repository of the owner's that is not watched has no clone
-and fails (`docs/OPEN_POINTS.md` point 22). The rule applies in the run unit only: in `~/.gitconfig` it would turn the
+locked commit must be on that branch; a dependency on a repository of the owner's that is not watched has no clone.
+Either way the run backs off and is never published: the journal says why (`docs/OPEN_POINTS.md` point 22). The rule applies in the run unit only: in `~/.gitconfig` it would turn the
 service's own https fetches onto its own clones, and `provision.sh` warns of any such redirect left there.
 
 The results repository is set up as section 2 says -- `deploy/onboard.sh` with no repository does it -- and writes

@@ -9,6 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - `[workspace.metadata.ripe4rust]` names `just stage1` and `just stage2` as the gates an upgrade has to pass, for
   ripe4rust, and `just ripe` runs `cargo ripe4rust plan`: which upgrades are ripe, none applied.
+- `RepoSource::update_clone`, `RunOutcome::DependencyMissing` and `MissingDependencyClassifier`, for the two fixes
+  below. **Breaking, for the library:** a `RepoSource` has one more method to implement, and `RunOutcome` one more
+  variant to match.
+
+### Fixed
+- A commit whose build needed another watched repository could fail because that repository's clone did not exist
+  yet, or had not been fetched since the locked commit was pushed. Now, before a run, the clone of every other watched
+  repository is made if missing and fetched, unless it was last found unreachable.
+- Such a failure was published as `baseline-failed`, so that commit was never run again. A baseline that fails because
+  cargo could not get a dependency now backs off, with the reason in the journal. It is never published, and runs again
+  until the dependency can be had. A dependency that arrived and is wrong is still a `baseline-failed`.
 
 ### Changed
 - The xtask takes its gates from serge4rust 0.3.2, on crates.io: every gate, the stage, the runner, the failures, the

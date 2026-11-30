@@ -10,6 +10,7 @@
 //! timeout cargo-mutants set from the baseline is read from `mutants.out/debug.log`, the one place it states it.
 
 pub mod log_tail;
+pub mod missing_dependency_classifier;
 pub mod mutants_out_lists;
 pub mod outcome_interpreter;
 pub mod test_timeout_line;

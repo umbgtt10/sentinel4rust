@@ -430,3 +430,62 @@ fn sync_without_cargo_toml_or_mutants_config_is_not_ready() {
         Err(SkipReason::NoFilters)
     );
 }
+
+#[test]
+fn update_clone_brings_the_served_branch_to_main() {
+    // Arrange
+    let origin = Origin::new();
+    origin.commit_crate();
+    let work = TempDir::new("work");
+    let results = Origin::new();
+    let git_cli = cli(&work, &results);
+    let repo = origin.repo("x");
+    git_cli.sync(&repo).unwrap();
+    let moved = origin.commit(&[("later.txt", "after the sync")]);
+
+    // Act
+    let updated = git_cli.update_clone(&repo);
+
+    // Assert
+    assert_eq!(updated, Ok(()));
+    let local = format!("file://{}", work_dir(&work).bare_clone(&repo).display());
+    let listed = git(&origin.dev(), &["ls-remote", &local, "refs/heads/main"]);
+    assert_eq!(listed, format!("{moved}\trefs/heads/main"));
+}
+
+// A repository never visited has no clone yet, which is what a build that
+// needs it failed on.
+#[test]
+fn update_clone_of_a_repository_never_visited_makes_its_clone() {
+    // Arrange
+    let origin = Origin::new();
+    let head = origin.commit_crate();
+    let work = TempDir::new("work");
+    let results = Origin::new();
+    let repo = origin.repo("x");
+
+    // Act
+    let updated = cli(&work, &results).update_clone(&repo);
+
+    // Assert
+    assert_eq!(updated, Ok(()));
+    let local = format!("file://{}", work_dir(&work).bare_clone(&repo).display());
+    let listed = git(&origin.dev(), &["ls-remote", &local, "refs/heads/main"]);
+    assert_eq!(listed, format!("{head}\trefs/heads/main"));
+}
+
+#[test]
+fn update_clone_of_a_repository_that_is_gone_is_unreachable() {
+    // Arrange
+    let origin = Origin::new();
+    let work = TempDir::new("work");
+    let results = Origin::new();
+    let mut gone = origin.repo("gone");
+    gone.url = format!("file://{}/nope.git", origin.root.path().display());
+
+    // Act
+    let updated = cli(&work, &results).update_clone(&gone);
+
+    // Assert
+    assert!(matches!(updated, Err(SyncError::Unreachable(_))));
+}

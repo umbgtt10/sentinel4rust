@@ -47,10 +47,14 @@ Sentinel::visit(repo) -> RoundStep
   2. RecordState               unreadable -> Unreadable, backed off to the cap, never run over
      RecordCurrency            present, naming head, config_version and the installed cargo-mutants -> Unchanged
   3. readiness                 not-a-crate / no-filters / path-outside-repo -> Skipped
-  4. BaselineRetry             RepoSource::checkout, MutationRunner::run (again once on a baseline failure),
+  4. CloneUpdates              RepoSource::update_clone on every other watched repository, unless it was last found
+                               unreachable, so the build finds what `head` locks on their branches; one that fails
+                               does not stop the run
+  5. BaselineRetry             RepoSource::checkout, MutationRunner::run (again once on a baseline failure),
                                MutationRunner::recheck on the new survivors (SurvivorRecheck), RepoSource::remove_checkout
-  5. a missing toolchain -> Skipped; a tool failure below the third on this commit -> BackedOff
-  6. PublicationBuilder::build -> Publication; ResultStore::publish (one commit replacing the repository's folder in
+  6. Schedule::unpublished     a missing toolchain -> Skipped; a missing dependency, or a tool failure below the
+                               third on this commit -> BackedOff
+  7. PublicationBuilder::build -> Publication; ResultStore::publish (one commit replacing the repository's folder in
                                   the results repository) -> Published, or BackedOff if rejected
 ```
 
@@ -73,7 +77,7 @@ beside the App's key ([ADR-GithubAppDiscovery](ADRs/ADR-GithubAppDiscovery.md)).
 ## core: `traits/` -- the contracts
 
 One trait per file, no default bodies: `CommandRunner` (run a `Command` to completion or its deadline), `Clock`,
-`Pause`, `Journal`, `RepoSource` (`sync`, `checkout`, `remove_checkout`, `committed_at`), `MutationRunner` (`run`,
+`Pause`, `Journal`, `RepoSource` (`sync`, `update_clone`, `checkout`, `remove_checkout`, `committed_at`), `MutationRunner` (`run`,
 `recheck`), `ResultStore` (`publish`), `RepoDiscovery` (`discover`: the repositories that ask to be watched) and
 `MutantsOut` (the text of one list a cargo-mutants run left in `mutants.out`).
 The checkout `RepoSource` hands `MutationRunner` is its path, as text. Every external effect goes through one of them,
@@ -106,11 +110,12 @@ so the loop is tested with fakes and no clock ([ADR-InjectedTime](ADRs/ADR-Injec
 
 ## core: `patrol/` -- the loop
 
-`Sentinel` is the policy: the visit above, the tool-failure count and the publication; `BaselineRetry` runs a commit
+`Sentinel` is the policy: the visit above and the publication; `CloneUpdates` brings the other repositories' clones up
+to date before a run; `BaselineRetry` runs a commit
 in its checkout, once more on a failing baseline, has `SurvivorRecheck` pick the survivors the previous record did not
 list and fold a second run on exactly those back in, and always removes the checkout. `Schedule`
 keeps one `RepoState` per repository -- last visit, back-off deadline, consecutive failures, tool failures on one
-commit, unreachable, unreadable -- and answers `Next`
+commit, unreachable, unreadable --, answers `Next`, and says what a run that publishes nothing comes to
 ([ADR-PollingPerRepository](ADRs/ADR-PollingPerRepository.md),
 [ADR-ResultsFailuresAndBackOff](ADRs/ADR-ResultsFailuresAndBackOff.md)). `PublicationBuilder` turns a `MutationRun` into
 a `Publication`: keys, sorted located lists, new and gone against the previous record. `JournalLine` formats the
@@ -130,7 +135,7 @@ Text in, the core's data out; no tool is run here.
 - **`git/`** -- `RemoteListing` (the refs `ls-remote` listed), `UnreachableClassifier` (the failures that mean the
   repository is gone or refuses the key) and `OutsidePaths` (a manifest's `path` dependencies that leave the
   repository, for `path-outside-repo`).
-- **`mutants/`** -- `OutcomeInterpreter` (the exit-code table), which reads the lists with `MutantsOutLists`
+- **`mutants/`** -- `OutcomeInterpreter` (the exit-code table, and `MissingDependencyClassifier` for a baseline that failed for want of a dependency), which reads the lists with `MutantsOutLists`
   through `MutantsOut` (`UnreadableList` when a required one cannot be read) and keeps a failing run's `LogTail`;
   `TestTimeoutLine` reads the test timeout cargo-mutants set out of `debug.log`, the one file that states it.
 - **`unit/`** -- `JobToml` and `ResultToml`, the files the service and its run unit hand each other, and `JobError`.

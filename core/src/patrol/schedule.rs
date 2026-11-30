@@ -12,9 +12,15 @@ use core::time::Duration;
 
 use crate::model::commit_hash::CommitHash;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
+use crate::model::round_step::RoundStep;
+use crate::model::run_outcome::RunOutcome;
+use crate::model::skip_reason::SkipReason;
 use crate::model::timestamp::Timestamp;
 use crate::patrol::next::Next;
 use crate::patrol::repo_state::RepoState;
+
+/// Tool failures on one commit before `tool-failed` is published.
+const MAX_TOOL_FAILURES: u32 = 3;
 
 /// Per-repository visit times and back-off.
 #[derive(Debug)]
@@ -83,6 +89,39 @@ impl Schedule {
     /// Counts a tool failure on `head`; returns how many there have been on that commit.
     pub fn tool_failure(&mut self, name: &str, head: &CommitHash) -> u32 {
         self.update(name, |state| state.tool_failure(head))
+    }
+
+    /// What a run of `head` comes to when it publishes nothing, `None` when its outcome is to be published: a missing
+    /// toolchain is a skip; a missing dependency, however often, and a tool failure before the third on this commit
+    /// back off.
+    pub fn unpublished(
+        &mut self,
+        name: &str,
+        head: &CommitHash,
+        outcome: &RunOutcome,
+        now: Timestamp,
+    ) -> Option<RoundStep> {
+        let reason = match outcome {
+            RunOutcome::ToolchainMissing { message } => {
+                self.succeeded(name);
+                return Some(RoundStep::Skipped {
+                    reason: SkipReason::ToolchainMissing {
+                        message: message.clone(),
+                    },
+                });
+            }
+            RunOutcome::DependencyMissing { reason } => reason,
+            RunOutcome::ToolFailed { reason, .. }
+                if self.tool_failure(name, head) < MAX_TOOL_FAILURES =>
+            {
+                reason
+            }
+            _ => return None,
+        };
+        self.failed(name, now);
+        Some(RoundStep::BackedOff {
+            reason: reason.clone(),
+        })
     }
 
     /// Backs the repository off straight to the cap; returns whether this is news.

@@ -10,6 +10,7 @@
 //! `main` keeps moving cannot starve the rest. Losing this state on a restart costs at most an early visit.
 
 pub mod baseline_retry;
+pub mod clone_updates;
 pub mod dependencies;
 pub mod discovery_refresh;
 pub mod journal_line;

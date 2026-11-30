@@ -89,7 +89,8 @@ impl PublicationBuilder {
                 None,
                 (None, Some(log_tail.clone())),
             )),
-            RunOutcome::ToolchainMissing { message } => Self::without_lists(record(
+            RunOutcome::DependencyMissing { reason: message }
+            | RunOutcome::ToolchainMissing { message } => Self::without_lists(record(
                 OutcomeKind::ToolFailed,
                 MutantCounts::default(),
                 (0, 0),
