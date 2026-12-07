@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "sentinel4rust"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sentinel4rust-core",
  "serde_json",
@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "sentinel4rust-core"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "serde"

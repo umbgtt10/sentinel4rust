@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-07
+
+A run's `mutants.out` enters the types that read it through their
+constructors, as stern4rust 0.27.0's `constructor-injection` asks.
+**Breaking, for both libraries**; what a run is read as is unchanged.
+
 ### Changed
 - A run's `mutants.out` now enters the types that read it through their constructors, for stern4rust 0.27.0's
   `constructor-injection` rule, which holds here with the other thirty-nine: `MutantsOutLists::new(lists)` and
