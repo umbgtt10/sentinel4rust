@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- A run's `mutants.out` now enters the types that read it through their constructors, for stern4rust 0.27.0's
+  `constructor-injection` rule, which holds here with the other thirty-nine: `MutantsOutLists::new(lists)` and
+  `read()`, `OutcomeInterpreter::new(tail, mutants_out)` and `interpret(result)`, one interpreter per run.
+  `CargoMutantsCli::new` takes the `LogTail` where it took an `OutcomeInterpreter`, and builds one for each run around
+  that run's `MutantsOutDir`. What a run is read as is unchanged. **Breaking, for both libraries:** `MutantsOutLists`
+  and `OutcomeInterpreter` gain a lifetime and lose their derives (`Debug`, `Clone`, `Copy`, and `Default` or
+  `PartialEq` and `Eq`), and `MutantsOutLists::read`, `OutcomeInterpreter::new` and `interpret` and
+  `CargoMutantsCli::new` change their parameters.
+
 ## [0.3.0] — 2026-11-30
 
 ### The third release

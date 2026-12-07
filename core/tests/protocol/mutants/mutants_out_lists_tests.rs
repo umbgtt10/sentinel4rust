@@ -66,7 +66,7 @@ fn read_of_a_real_baseline_failure_finds_every_list_empty() {
     let dir = lists(&BASELINE_FAILED);
 
     // Act
-    let outcome = MutantsOutLists.read(&dir);
+    let outcome = MutantsOutLists::new(&dir).read();
 
     // Assert
     assert_eq!(
@@ -91,7 +91,7 @@ fn read_of_a_real_run_with_a_timeout_keeps_its_line_and_counts_the_rest() {
     let dir = lists(&TIMEOUTS);
 
     // Act
-    let outcome = MutantsOutLists.read(&dir);
+    let outcome = MutantsOutLists::new(&dir).read();
 
     // Assert
     assert_eq!(
@@ -124,7 +124,7 @@ fn read_of_all_four_lists_counts_each_and_keeps_missed_and_timeouts() {
     ]);
 
     // Act
-    let outcome = MutantsOutLists.read(&dir);
+    let outcome = MutantsOutLists::new(&dir).read();
 
     // Assert
     assert_eq!(
@@ -149,7 +149,7 @@ fn read_without_missed_names_the_list() {
     let dir = lists(&[("caught.txt", "")]);
 
     // Act
-    let outcome = MutantsOutLists.read(&dir);
+    let outcome = MutantsOutLists::new(&dir).read();
 
     // Assert
     assert!(outcome.is_err_and(|error| error.name == "missed.txt"));
@@ -161,7 +161,7 @@ fn read_without_the_optional_lists_counts_them_as_none() {
     let dir = lists(&[("caught.txt", ""), ("missed.txt", "")]);
 
     // Act
-    let outcome = MutantsOutLists.read(&dir);
+    let outcome = MutantsOutLists::new(&dir).read();
 
     // Assert
     assert_eq!(

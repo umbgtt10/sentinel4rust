@@ -90,7 +90,7 @@ of `Path` or `extern crate std` (read with syn, so string literals are data). It
 given this rule in `xtask/src/main.rs`. It cannot see a use inside a macro's arguments, and a method of the core's own named like
 a file-system one would be reported.
 
-The stern gate runs the release on PATH, `cargo stern4rust` 0.20.1 or later, which holds all thirty-nine rules, as
+The stern gate runs the release on PATH, `cargo stern4rust` 0.20.1 or later -- 0.27.0 holds all forty rules -- as
 every other gate runs its tool; until that release, 2026-10-28, it installed a pinned commit of stern4rust under
 `target/stern4rust` instead. All its rules hold, so there is no stern baseline. `docs/header.txt` holds the header every `.rs` file carries, and `stern4rust.toml` names it.
 

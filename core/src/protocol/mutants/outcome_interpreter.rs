@@ -15,21 +15,25 @@ use crate::protocol::mutants::missing_dependency_classifier::MissingDependencyCl
 use crate::protocol::mutants::mutants_out_lists::MutantsOutLists;
 use crate::traits::mutants_out::MutantsOut;
 
-/// Turns the process result and `mutants.out` into an outcome (the exit-code table of `ADR-ResultsFailuresAndBackOff`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct OutcomeInterpreter {
+/// Turns the process result and one run's `mutants.out` into an outcome (the exit-code table of
+/// `ADR-ResultsFailuresAndBackOff`).
+pub struct OutcomeInterpreter<'a> {
     tail: LogTail,
+    lists: MutantsOutLists<'a>,
 }
 
-impl OutcomeInterpreter {
-    /// Failures keep `tail` of the run's output.
-    pub fn new(tail: LogTail) -> Self {
-        Self { tail }
+impl<'a> OutcomeInterpreter<'a> {
+    /// Reads what one run left in `mutants_out`; failures keep `tail` of the run's output.
+    pub fn new(tail: LogTail, mutants_out: &'a dyn MutantsOut) -> Self {
+        Self {
+            tail,
+            lists: MutantsOutLists::new(mutants_out),
+        }
     }
 
     /// 0, 2 and 3 completed (the lists say what), 4 is a failing baseline -- or one that could not be built for want
     /// of a dependency --, anything else the tool failing.
-    pub fn interpret(&self, result: &CommandResult, mutants_out: &dyn MutantsOut) -> RunOutcome {
+    pub fn interpret(&self, result: &CommandResult) -> RunOutcome {
         match result {
             CommandResult::FailedToStart(message) => RunOutcome::ToolFailed {
                 reason: format!("could not start cargo-mutants: {message}"),
@@ -44,12 +48,14 @@ impl OutcomeInterpreter {
                 stdout,
                 stderr,
             } => match code {
-                Some(0 | 2 | 3) => MutantsOutLists.read(mutants_out).unwrap_or_else(|error| {
-                    RunOutcome::ToolFailed {
-                        reason: error.to_string(),
-                        log_tail: self.tail.of(stdout, stderr),
-                    }
-                }),
+                Some(0 | 2 | 3) => {
+                    self.lists
+                        .read()
+                        .unwrap_or_else(|error| RunOutcome::ToolFailed {
+                            reason: error.to_string(),
+                            log_tail: self.tail.of(stdout, stderr),
+                        })
+                }
                 Some(4) => self.failed_baseline(stdout, stderr),
                 Some(code) => RunOutcome::ToolFailed {
                     reason: format!("cargo-mutants exited with {code}"),

@@ -16,8 +16,8 @@ fn exited(code: i32, stdout: &str) -> CommandResult {
     }
 }
 
-fn interpreter() -> OutcomeInterpreter {
-    OutcomeInterpreter::new(LogTail::new(200, 16 * 1024))
+fn interpreter(mutants_out: &InMemoryMutantsOut) -> OutcomeInterpreter<'_> {
+    OutcomeInterpreter::new(LogTail::new(200, 16 * 1024), mutants_out)
 }
 
 #[test]
@@ -32,7 +32,7 @@ fn interpret_a_baseline_without_a_dependency_is_a_missing_dependency() {
     };
 
     // Act
-    let outcome = interpreter().interpret(&result, none);
+    let outcome = interpreter(none).interpret(&result);
 
     // Assert
     assert_eq!(
@@ -59,27 +59,27 @@ fn interpret_each_exit_code_follows_the_table() {
 
     // Act & Assert
     assert!(matches!(
-        interpreter().interpret(&exited(4, "build failed"), none),
+        interpreter(none).interpret(&exited(4, "build failed")),
         RunOutcome::BaselineFailed { ref log_tail } if log_tail == "build failed"
     ));
     for code in [1, 5, 6, 70] {
         assert!(matches!(
-            interpreter().interpret(&exited(code, ""), none),
+            interpreter(none).interpret(&exited(code, "")),
             RunOutcome::ToolFailed { ref reason, .. } if reason == &format!("cargo-mutants exited with {code}")
         ));
     }
     assert!(
-        matches!(interpreter().interpret(&killed, none), RunOutcome::ToolFailed { ref reason, .. } if reason.contains("signal"))
+        matches!(interpreter(none).interpret(&killed), RunOutcome::ToolFailed { ref reason, .. } if reason.contains("signal"))
     );
     assert_eq!(
-        interpreter().interpret(&timed_out, none),
+        interpreter(none).interpret(&timed_out),
         RunOutcome::ToolFailed {
             reason: "run cap hit".to_string(),
             log_tail: "a\nb".to_string()
         }
     );
     assert!(matches!(
-        interpreter().interpret(&CommandResult::FailedToStart("no cargo".to_string()), none),
+        interpreter(none).interpret(&CommandResult::FailedToStart("no cargo".to_string())),
         RunOutcome::ToolFailed { ref reason, .. } if reason.contains("no cargo")
     ));
 }
