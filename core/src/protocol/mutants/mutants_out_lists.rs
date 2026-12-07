@@ -16,16 +16,22 @@ use crate::traits::mutants_out::MutantsOut;
 
 /// Reads `caught.txt` and `missed.txt` (required) and `timeout.txt` and `unviable.txt` (absent when empty), and the
 /// test timeout from `debug.log` (none when it is absent or does not say it).
-#[derive(Debug, Clone, Copy, Default)]
-pub struct MutantsOutLists;
+pub struct MutantsOutLists<'a> {
+    lists: &'a dyn MutantsOut,
+}
 
-impl MutantsOutLists {
+impl<'a> MutantsOutLists<'a> {
+    /// The lists one run left in `lists`.
+    pub fn new(lists: &'a dyn MutantsOut) -> Self {
+        Self { lists }
+    }
+
     /// A completed outcome with the counts, the missed and timed-out mutants, as written, and the test timeout.
-    pub fn read(&self, lists: &dyn MutantsOut) -> Result<RunOutcome, UnreadableList> {
-        let caught = Self::list(lists, "caught.txt", true)?;
-        let missed = Self::list(lists, "missed.txt", true)?;
-        let timed_out = Self::list(lists, "timeout.txt", false)?;
-        let unviable = Self::list(lists, "unviable.txt", false)?;
+    pub fn read(&self) -> Result<RunOutcome, UnreadableList> {
+        let caught = self.list("caught.txt", true)?;
+        let missed = self.list("missed.txt", true)?;
+        let timed_out = self.list("timeout.txt", false)?;
+        let unviable = self.list("unviable.txt", false)?;
         let count = |list: &[String]| u64::try_from(list.len()).unwrap_or(u64::MAX);
         Ok(RunOutcome::Completed {
             counts: MutantCounts {
@@ -36,19 +42,16 @@ impl MutantsOutLists {
             },
             missed,
             timed_out,
-            test_timeout_seconds: lists
+            test_timeout_seconds: self
+                .lists
                 .list("debug.log")
                 .ok()
                 .and_then(|log| TestTimeoutLine.seconds(&log)),
         })
     }
 
-    fn list(
-        lists: &dyn MutantsOut,
-        name: &str,
-        required: bool,
-    ) -> Result<Vec<String>, UnreadableList> {
-        match lists.list(name) {
+    fn list(&self, name: &str, required: bool) -> Result<Vec<String>, UnreadableList> {
+        match self.lists.list(name) {
             Ok(text) => Ok(text
                 .lines()
                 .map(str::trim_end)

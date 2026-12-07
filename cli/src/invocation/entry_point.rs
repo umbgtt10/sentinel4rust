@@ -32,7 +32,6 @@ use sentinel4rust::patrol::journal_line::JournalLine;
 use sentinel4rust::patrol::sentinel::Sentinel;
 use sentinel4rust::patrol::status_report::StatusReport;
 use sentinel4rust::protocol::mutants::log_tail::LogTail;
-use sentinel4rust::protocol::mutants::outcome_interpreter::OutcomeInterpreter;
 use sentinel4rust::traits::clock::Clock;
 use sentinel4rust::traits::command_runner::CommandRunner;
 
@@ -87,7 +86,7 @@ impl EntryPoint {
             mutants_runner,
             work_dir,
             "cargo".to_string(),
-            OutcomeInterpreter::new(LogTail::new(LOG_TAIL_LINES, LOG_TAIL_BYTES)),
+            LogTail::new(LOG_TAIL_LINES, LOG_TAIL_BYTES),
         );
         mutants.prune();
         let cargo_mutants_version = mutants.installed_version();

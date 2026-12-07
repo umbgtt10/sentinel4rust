@@ -15,6 +15,7 @@ use sentinel4rust::model::command::Command;
 use sentinel4rust::model::mutation_run::MutationRun;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::protocol::mutants::log_tail::LogTail;
 use sentinel4rust::protocol::mutants::outcome_interpreter::OutcomeInterpreter;
 use sentinel4rust::traits::command_runner::CommandRunner;
 use sentinel4rust::traits::mutation_runner::MutationRunner;
@@ -28,23 +29,23 @@ pub struct CargoMutantsCli {
     runner: Rc<dyn CommandRunner>,
     work_dir: WorkDir,
     cargo: String,
-    interpreter: OutcomeInterpreter,
+    tail: LogTail,
 }
 
 impl CargoMutantsCli {
-    /// Runs `cargo` (or a stand-in, for tests), writes output where `work_dir` says and reads it with
-    /// `interpreter`.
+    /// Runs `cargo` (or a stand-in, for tests), writes output where `work_dir` says and reads each run's with an
+    /// [`OutcomeInterpreter`] of its own, which keeps `tail` of a failing run's output.
     pub fn new(
         runner: Rc<dyn CommandRunner>,
         work_dir: WorkDir,
         cargo: String,
-        interpreter: OutcomeInterpreter,
+        tail: LogTail,
     ) -> Self {
         Self {
             runner,
             work_dir,
             cargo,
-            interpreter,
+            tail,
         }
     }
 
@@ -118,10 +119,8 @@ impl CargoMutantsCli {
             .with_env("NO_COLOR", "1")
             .with_env("TMPDIR", &tmp_text)
             .with_capture_limit(CAPTURE_BYTES);
-        self.interpreter.interpret(
-            &self.runner.run(&command),
-            &MutantsOutDir::new(out.join("mutants.out")),
-        )
+        let lists = MutantsOutDir::new(out.join("mutants.out"));
+        OutcomeInterpreter::new(self.tail, &lists).interpret(&self.runner.run(&command))
     }
 
     fn version(&self, program: &str, args: &[&str], dir: &str) -> Option<String> {

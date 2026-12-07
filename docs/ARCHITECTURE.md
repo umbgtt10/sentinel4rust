@@ -135,8 +135,8 @@ Text in, the core's data out; no tool is run here.
 - **`git/`** -- `RemoteListing` (the refs `ls-remote` listed), `UnreachableClassifier` (the failures that mean the
   repository is gone or refuses the key) and `OutsidePaths` (a manifest's `path` dependencies that leave the
   repository, for `path-outside-repo`).
-- **`mutants/`** -- `OutcomeInterpreter` (the exit-code table, and `MissingDependencyClassifier` for a baseline that failed for want of a dependency), which reads the lists with `MutantsOutLists`
-  through `MutantsOut` (`UnreadableList` when a required one cannot be read) and keeps a failing run's `LogTail`;
+- **`mutants/`** -- `OutcomeInterpreter` (the exit-code table, and `MissingDependencyClassifier` for a baseline that failed for want of a dependency), built for one run with its `MutantsOut`, which reads the lists with `MutantsOutLists`
+  built on that `MutantsOut` (`UnreadableList` when a required one cannot be read) and keeps a failing run's `LogTail`;
   `TestTimeoutLine` reads the test timeout cargo-mutants set out of `debug.log`, the one file that states it.
 - **`unit/`** -- `JobToml` and `ResultToml`, the files the service and its run unit hand each other, and `JobError`.
 
@@ -166,8 +166,8 @@ Text in, the core's data out; no tool is run here.
   [ADR-SharedResultsRepository](ADRs/ADR-SharedResultsRepository.md)).
 - **`mutants/`** -- `CargoMutantsCli` re-checks named mutants with an anchored `--re`, and records `cargo mutants --version` and `rustc --version`, runs
   `cargo mutants --jobs <n> --output <out>` in the checkout with the run cap and `TMPDIR` under the work directory
-  (its `prune` empties `tmp/` on start), and hands the result to the core's
-  `OutcomeInterpreter`, with a `MutantsOutDir` reading the run's `mutants.out` on disk.
+  (its `prune` empties `tmp/` on start), and hands the result to an `OutcomeInterpreter` of the core's, built for that
+  run with the `LogTail` it was given and a `MutantsOutDir` reading the run's `mutants.out` on disk.
 
 - **`github/`** -- the GitHub App, over `openssl` and `curl` through the `CommandRunner`
   ([ADR-GithubAppDiscovery](ADRs/ADR-GithubAppDiscovery.md)): `AppToken` signs the JWT with `openssl dgst -sha256

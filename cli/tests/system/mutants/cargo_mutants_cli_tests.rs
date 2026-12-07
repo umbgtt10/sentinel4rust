@@ -9,7 +9,6 @@ use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::run_outcome::RunOutcome;
 use sentinel4rust::protocol::mutants::log_tail::LogTail;
-use sentinel4rust::protocol::mutants::outcome_interpreter::OutcomeInterpreter;
 use sentinel4rust::traits::command_runner::CommandRunner;
 use sentinel4rust::traits::mutation_runner::MutationRunner;
 use sentinel4rust_cli::system::mutants::cargo_mutants_cli::CargoMutantsCli;
@@ -46,7 +45,7 @@ fn cli_with(
         runner.clone(),
         WorkDir::new(work.path().to_path_buf()),
         "cargo".to_string(),
-        OutcomeInterpreter::new(LogTail::new(200, 16 * 1024)),
+        LogTail::new(200, 16 * 1024),
     );
     (cli, runner)
 }
@@ -111,7 +110,7 @@ fn installed_version_failing_is_unknown() {
         runner,
         WorkDir::new(work.path().to_path_buf()),
         "cargo".to_string(),
-        OutcomeInterpreter::new(LogTail::new(200, 16 * 1024)),
+        LogTail::new(200, 16 * 1024),
     );
 
     // Act
@@ -398,7 +397,7 @@ fn run_without_the_checkouts_toolchain_is_toolchain_missing_and_runs_nothing() {
         runner.clone(),
         WorkDir::new(work.path().to_path_buf()),
         "cargo".to_string(),
-        OutcomeInterpreter::new(LogTail::new(200, 16 * 1024)),
+        LogTail::new(200, 16 * 1024),
     );
 
     // Act
