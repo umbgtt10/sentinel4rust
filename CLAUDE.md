@@ -61,6 +61,8 @@ Stage 2 is `cargo xtask stage2`, the gates in this order, all on, nothing baseli
 |---|---|
 | technology-free core | does the core stay `no_std`, dependency-free and free of technology |
 | stern4rust | do the house coding rules hold (every member) |
+| grout4rust | do the house design rules hold (every member) |
+| shuck4rust | do the house test rules hold (every member) |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
 | `cargo dry4rust` | did this change add duplicated code to `core/src` or `cli/src` (floor 25) |
 | `cargo crap4rust` | is any function complex and untested (threshold 15) |
@@ -90,7 +92,8 @@ of `Path` or `extern crate std` (read with syn, so string literals are data). It
 given this rule in `xtask/src/main.rs`. It cannot see a use inside a macro's arguments, and a method of the core's own named like
 a file-system one would be reported.
 
-The stern gate runs the release on PATH, `cargo stern4rust` 0.20.1 or later -- 0.27.0 holds all forty rules -- as
+The stern gate runs the release on PATH, `cargo stern4rust` 0.20.1 or later -- since 0.28 the rules are split with grout4rust and shuck4rust, whose gates run
+behind it -- as
 every other gate runs its tool; until that release, 2026-10-28, it installed a pinned commit of stern4rust under
 `target/stern4rust` instead. All its rules hold, so there is no stern baseline. `docs/header.txt` holds the header every `.rs` file carries, and `stern4rust.toml` names it.
 
