@@ -14,6 +14,7 @@ use serge4rust::gates::dry_gate::DryGate;
 use serge4rust::gates::gate::Gate;
 use serge4rust::gates::grout_gate::GroutGate;
 use serge4rust::gates::mudball_gate::MudballGate;
+use serge4rust::gates::octopus_gate::OctopusGate;
 use serge4rust::gates::shear_gate::ShearGate;
 use serge4rust::gates::shuck_gate::ShuckGate;
 use serge4rust::gates::stage::Stage;
@@ -149,6 +150,14 @@ fn run_stage2() -> ExitCode {
     // measure, and it costs a second.
     let shear = ShearGate::new(&runner, manifest_path.clone());
 
+    // Then the octopus structs: no struct holding injected collaborators may
+    // write two of them on one path in more methods, or tangle them more, than
+    // a threshold or octopus4rust-baseline.json allows. Every member, xtask
+    // too, in one call over the root. Before mudball4rust, for stern4rust's
+    // reason: its corrections move methods and create files, which the folder
+    // rule then measures.
+    let octopus = OctopusGate::new(&runner, manifest_path.clone());
+
     // Then the folder tree as one DAG, for stern4rust's reason: its corrections
     // are files moved between folders and dependencies dropped. Every member,
     // xtask too, in one call over the root: no subfolder imports its parent
@@ -204,6 +213,7 @@ fn run_stage2() -> ExitCode {
         &grout,
         &shuck,
         &shear,
+        &octopus,
         &mudball,
         &dry,
         &crap,

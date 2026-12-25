@@ -236,8 +236,8 @@ mutant that loops -- and stage 2's end-to-end gate runs them.
 ## Gates
 
 `just stage1`: `cargo fmt`, clippy (pedantic, `-D warnings`, all targets), the tests. `just stage2` is `cargo xtask
-stage2`: the technology-free core, stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust, dry4rust,
-crap4rust, twin4rust, iceberg4rust, the end-to-end gate, and cargo-deny last. The gates come from serge4rust 0.3.6,
+stage2`: the technology-free core, stern4rust, grout4rust, shuck4rust, cargo-shear, octopus4rust, mudball4rust,
+dry4rust, crap4rust, twin4rust, iceberg4rust, the end-to-end gate, and cargo-deny last. The gates come from serge4rust 0.3.7,
 which `xtask/src/main.rs` sets with this repository's constants; the `xtask` keeps two `Gate` implementations of its
 own against serge4rust's `CommandRunner`, the end-to-end gate and the iceberg gate, tested with the fake in
 `xtask/tests/gates/support/`, `FakeCommandRunner`; CLAUDE.md lists the gates' settings.
