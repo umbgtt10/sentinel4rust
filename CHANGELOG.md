@@ -27,6 +27,9 @@ as cargo-mudball4rust asks; nothing else changes.
 - Stage 2 runs cargo-mudball4rust right behind cargo-shear, on serge4rust 0.3.6: every import between a crate's
   files, and every dependency between the workspace's crates, follows the folder tree as one DAG, and no crate's
   figure rises above `mudball4rust-baseline.json`, which holds no offence. CI installs the tool.
+- Stage 2 runs cargo-octopus4rust right before cargo-mudball4rust, on serge4rust 0.3.7: no struct holding injected
+  collaborators writes two of them on one path in too many methods, or tangles them beyond a threshold. None does, so
+  there is no baseline. CI installs the tool.
 
 ## [0.4.0] — 2026-12-07
 

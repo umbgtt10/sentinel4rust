@@ -72,8 +72,8 @@ cause is a test timeout below the tests' own run ([`docs/OPEN_POINTS.md`](docs/O
 
 ```sh
 just stage1   # fmt, clippy (pedantic, -D warnings), the tests: unit, git and end to end with a stub cargo-mutants
-just stage2   # the technology-free core, stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust, dry4rust,
-              # crap4rust, twin4rust, iceberg4rust, then the real cargo-mutants 27.1.0, and cargo-deny
+just stage2   # the technology-free core, stern4rust, grout4rust, shuck4rust, cargo-shear, octopus4rust, mudball4rust,
+              # dry4rust, crap4rust, twin4rust, iceberg4rust, then the real cargo-mutants 27.1.0, and cargo-deny
 ```
 
 Layout: `core/` (`sentinel4rust-core`: the logic, `no_std`, with no dependency and no technology), `cli/`

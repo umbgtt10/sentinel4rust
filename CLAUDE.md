@@ -63,6 +63,7 @@ Stage 2 is `cargo xtask stage2`, the gates in this order, all on, nothing baseli
 | grout4rust | do the house design rules hold (every member) |
 | shuck4rust | do the house test rules hold (every member) |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
+| `cargo octopus4rust` | does any struct write two of its collaborators on one path in too many methods, or tangle them beyond a threshold |
 | `cargo mudball4rust` | does every dependency, between files and between crates, follow the folder tree as one DAG, and has no crate grown more entangled |
 | `cargo dry4rust` | did this change add duplicated code to `core/src` or `cli/src` (floor 25) |
 | `cargo crap4rust` | is any function complex and untested (threshold 15) |
@@ -71,7 +72,7 @@ Stage 2 is `cargo xtask stage2`, the gates in this order, all on, nothing baseli
 | end to end | do the `#[ignore]`d tests pass against the real cargo-mutants 27.1.0 |
 | `cargo deny` | do the dependencies carry an advisory, a refused licence or a foreign source |
 
-The gates come from serge4rust, the house's gates as a library, on crates.io (`serge4rust = "0.3.6"`): every gate,
+The gates come from serge4rust, the house's gates as a library, on crates.io (`serge4rust = "0.3.7"`): every gate,
 the stage, the runner, the failures, the crap report and the commit scoring. `xtask/src` keeps `main.rs`, which sets
 each gate with this repository's constants, and the gates that are this repository's own, on serge4rust's `Gate` and
 `CommandRunner`: the end-to-end gate, the tool's alone, and the iceberg gate, whose arguments -- the threshold after
@@ -97,16 +98,23 @@ behind it -- as
 every other gate runs its tool; until that release, 2026-10-28, it installed a pinned commit of stern4rust under
 `target/stern4rust` instead. All its rules hold, so there is no stern baseline. `docs/header.txt` holds the header every `.rs` file carries, and `stern4rust.toml` names it.
 
-mudball4rust runs right behind cargo-shear, for stern4rust's reason: its corrections are files moved between folders
-and dependencies dropped, and cargo-shear's drop dependencies it reads. It reads every member, `xtask` too, and holds
-each import between a crate's files, and each dependency between the workspace's crates -- dev-dependencies included
--- to one DAG that follows the folder tree: a subfolder never imports its parent folder's own files, and no folder's
-entries depend on each other in a loop. It ranks each crate and the workspace by NCCD, each file counted as its
-functions, and fails on an offence or a figure beyond `mudball4rust-baseline.json`. The workspace reached zero
-offences when the gate arrived (2026-12-25): the model's shared values moved into `model/value/`, `OutcomeKind` into
-`model/branch/`, `UnreadableList` out of `protocol/` into `model/`, which broke the loop between `traits/` and
-`protocol/`, and `WorkDir` into `cli/src/layout/`. The baseline holds no offence, only the figures. Re-record it only
-to record figures lower, with the owner's permission: `cargo mudball4rust --write-baseline`.
+octopus4rust runs right behind cargo-shear and before mudball4rust, for stern4rust's reason: its corrections move
+methods off a struct and create files, which the folder rule then measures. It reads every member, `xtask` too, and
+refuses a struct holding injected collaborators whose methods write two of them on one path in as many methods as the
+crossings threshold, or whose knot reaches its own, or whose figures rise above `octopus4rust-baseline.json`. None
+did when the gate arrived (2026-12-25), so there is no baseline file.
+
+mudball4rust runs after cargo-shear and octopus4rust, for stern4rust's reason: its corrections are files moved
+between folders and dependencies dropped, and cargo-shear's drop dependencies it reads. It reads every member,
+`xtask` too, and holds each import between a crate's files, and each dependency between the workspace's crates --
+dev-dependencies included -- to one DAG that follows the folder tree: a subfolder never imports its parent folder's
+own files, and no folder's entries depend on each other in a loop. It ranks each crate and the workspace by NCCD,
+each file counted as its functions, and fails on an offence or a figure beyond `mudball4rust-baseline.json`. The
+workspace reached zero offences when the gate arrived (2026-12-25): the model's shared values moved into
+`model/value/`, `OutcomeKind` into `model/branch/`, `UnreadableList` out of `protocol/` into `model/`, which broke
+the loop between `traits/` and `protocol/`, and `WorkDir` into `cli/src/layout/`. The baseline holds no offence, only
+the figures. Re-record it only to record figures lower, with the owner's permission:
+`cargo mudball4rust --write-baseline`.
 
 dry4rust makes one run from the workspace root, with `xtask/`, `core/tests/` and `cli/tests/` excluded by full path,
 so a copy from one crate into the other is seen. `dry4rust-baseline.json` records no group and may never gain one.
@@ -133,7 +141,7 @@ found. It decodes cargo-deny's exit code, one bit per failed check, into the
 checks' names; a `deny.toml` it cannot read exits 1, as advisories does, and the
 streamed output says which.
 
-`cargo install just`, `cargo install cargo-mudball4rust`, `cargo install cargo-dry4rust --locked`, `cargo install cargo-crap4rust`,
+`cargo install just`, `cargo install cargo-octopus4rust`, `cargo install cargo-mudball4rust`, `cargo install cargo-dry4rust --locked`, `cargo install cargo-crap4rust`,
 `cargo install cargo-twin4rust`, `cargo install cargo-iceberg4rust`, `cargo install --locked cargo-shear --version
 1.14.0`, `cargo install --locked cargo-deny --version 0.20.2`, `cargo install cargo-llvm-cov` (crap4rust's coverage), `cargo install --locked cargo-mutants --version
 27.1.0` (the end-to-end gate refuses any other version). `.github/workflows/ci.yml` runs both stages on Linux.
