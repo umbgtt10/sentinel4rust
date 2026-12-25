@@ -16,8 +16,8 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt;
 
-use crate::model::key_changes::KeyChanges;
-use crate::model::located::Located;
+use crate::model::value::key_changes::KeyChanges;
+use crate::model::value::located::Located;
 
 /// A mutant's identity without line and column.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]

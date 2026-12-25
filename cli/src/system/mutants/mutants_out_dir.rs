@@ -7,7 +7,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use sentinel4rust::protocol::mutants::unreadable_list::UnreadableList;
+use sentinel4rust::model::unreadable_list::UnreadableList;
 use sentinel4rust::traits::mutants_out::MutantsOut;
 
 /// Reads the lists in one `mutants.out` directory.

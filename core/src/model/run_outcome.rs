@@ -4,7 +4,7 @@
 
 //! The result of one cargo-mutants run.
 
-use crate::model::counts::MutantCounts;
+use crate::model::value::counts::MutantCounts;
 use alloc::string::String;
 use alloc::vec::Vec;
 

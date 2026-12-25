@@ -7,12 +7,12 @@
 use std::fs;
 use std::path::PathBuf;
 
+use crate::layout::work_dir::WorkDir;
 use crate::system::git::git_constants::NETWORK_TIMEOUT;
 use crate::system::git::git_runner::GitRunner;
-use crate::system::work_dir::WorkDir;
 use sentinel4rust::model::checkout_error::CheckoutError;
-use sentinel4rust::model::commit_hash::CommitHash;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
+use sentinel4rust::model::value::commit_hash::CommitHash;
 
 /// A worktree of the bare clone, detached at the commit under test, that nobody works in; a commit with
 /// submodules gets them initialised, recursively.

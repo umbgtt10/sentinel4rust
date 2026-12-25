@@ -4,14 +4,14 @@
 
 //! `summary.toml`, written and read back.
 
+use crate::model::branch::outcome_kind::OutcomeKind;
 use crate::model::branch::record_error::RecordError;
 use crate::model::branch::run_record::RunRecord;
-use crate::model::commit_hash::CommitHash;
-use crate::model::counts::MutantCounts;
-use crate::model::outcome_kind::OutcomeKind;
-use crate::model::timestamp::Timestamp;
 use crate::model::toml::toml_parser::TomlParser;
 use crate::model::toml::toml_writer::TomlWriter;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::counts::MutantCounts;
+use crate::model::value::timestamp::Timestamp;
 use alloc::format;
 use alloc::string::String;
 use alloc::string::ToString;

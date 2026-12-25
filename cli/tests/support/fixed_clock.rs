@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::traits::clock::Clock;
 use std::cell::Cell;
 

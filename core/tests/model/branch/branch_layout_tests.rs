@@ -4,9 +4,9 @@
 
 use crate::support::run_records::record;
 use sentinel4rust::model::branch::branch_layout::BranchLayout;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::branch::publication::Publication;
-use sentinel4rust::model::mutant_key::MutantKey;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 
 fn paths(p: &Publication) -> Vec<String> {
     BranchLayout

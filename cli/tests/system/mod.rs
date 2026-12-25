@@ -7,4 +7,3 @@ pub mod github;
 pub mod mutants;
 pub mod process;
 pub mod unit;
-pub mod work_dir_tests;

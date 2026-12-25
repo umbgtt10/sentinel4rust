@@ -10,12 +10,12 @@ use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::time::Duration;
 
-use crate::model::commit_hash::CommitHash;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::round_step::RoundStep;
 use crate::model::run_outcome::RunOutcome;
 use crate::model::skip_reason::SkipReason;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::timestamp::Timestamp;
 use crate::patrol::next::Next;
 use crate::patrol::repo_state::RepoState;
 

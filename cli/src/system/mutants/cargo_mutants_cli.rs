@@ -9,8 +9,8 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
+use crate::layout::work_dir::WorkDir;
 use crate::system::mutants::mutants_out_dir::MutantsOutDir;
-use crate::system::work_dir::WorkDir;
 use sentinel4rust::model::command::Command;
 use sentinel4rust::model::mutation_run::MutationRun;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;

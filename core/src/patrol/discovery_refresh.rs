@@ -11,7 +11,7 @@ use core::time::Duration;
 
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::onboarding::roster::Roster;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::timestamp::Timestamp;
 use crate::patrol::journal_line::JournalLine;
 use crate::patrol::watch_list::WatchList;
 use crate::traits::journal::Journal;

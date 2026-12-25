@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: MIT
 
 use sentinel4rust::model::branch::branch_constants::KIND_FULL;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::branch::run_record::RunRecord;
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::timestamp::Timestamp;
 
 // A record for commit abab..., config_version 2, with every field set.
 pub fn record(outcome: OutcomeKind) -> RunRecord {

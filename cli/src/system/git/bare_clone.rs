@@ -7,8 +7,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::layout::work_dir::WorkDir;
 use crate::system::git::git_runner::GitRunner;
-use crate::system::work_dir::WorkDir;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::sync_error::SyncError;
 

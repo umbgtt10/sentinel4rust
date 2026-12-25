@@ -8,10 +8,10 @@ use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 
-use crate::model::counts::MutantCounts;
 use crate::model::run_outcome::RunOutcome;
+use crate::model::unreadable_list::UnreadableList;
+use crate::model::value::counts::MutantCounts;
 use crate::protocol::mutants::test_timeout_line::TestTimeoutLine;
-use crate::protocol::mutants::unreadable_list::UnreadableList;
 use crate::traits::mutants_out::MutantsOut;
 
 /// Reads `caught.txt` and `missed.txt` (required) and `timeout.txt` and `unviable.txt` (absent when empty), and the

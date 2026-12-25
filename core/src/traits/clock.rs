@@ -4,7 +4,7 @@
 
 //! The current time.
 
-use crate::model::timestamp::Timestamp;
+use crate::model::value::timestamp::Timestamp;
 
 /// The current time.
 pub trait Clock {

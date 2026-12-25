@@ -4,7 +4,7 @@
 
 //! What to do next.
 
-use crate::model::timestamp::Timestamp;
+use crate::model::value::timestamp::Timestamp;
 
 /// What to do next.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

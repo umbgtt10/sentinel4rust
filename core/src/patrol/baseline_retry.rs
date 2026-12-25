@@ -8,11 +8,11 @@ use alloc::rc::Rc;
 use core::time::Duration;
 
 use crate::model::checkout_error::CheckoutError;
-use crate::model::commit_hash::CommitHash;
-use crate::model::mutant_key::MutantKey;
 use crate::model::mutation_run::MutationRun;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::run_outcome::RunOutcome;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::mutant_key::MutantKey;
 use crate::patrol::survivor_recheck::SurvivorRecheck;
 use crate::traits::mutation_runner::MutationRunner;
 use crate::traits::repo_source::RepoSource;

@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::outcome_kind::OutcomeKind;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 
 const KINDS: [(OutcomeKind, &str); 3] = [
     (OutcomeKind::Completed, "completed"),

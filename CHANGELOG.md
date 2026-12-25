@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+**Breaking, for both libraries**: modules move, so that every import between a crate's files follows its folder tree,
+as cargo-mudball4rust asks; nothing else changes.
+
+### Changed
+- Every import between a crate's files follows the folder tree: no file in a subfolder imports a file sitting directly
+  in an ancestor folder, and `protocol/` and `traits/` no longer import each other. The values the model's records
+  share move into `model/value/`, `OutcomeKind` beside the records that publish it, `UnreadableList` beside the other
+  failures the contracts return, and `WorkDir` out of `system/`, which holds the contracts' implementations, into a
+  folder of its own. **Breaking, for both libraries:** the paths a dependent imports change --
+  - `sentinel4rust::model::commit_hash` -> `sentinel4rust::model::value::commit_hash`
+  - `sentinel4rust::model::counts` -> `sentinel4rust::model::value::counts`
+  - `sentinel4rust::model::key_changes` -> `sentinel4rust::model::value::key_changes`
+  - `sentinel4rust::model::located` -> `sentinel4rust::model::value::located`
+  - `sentinel4rust::model::mutant_key` -> `sentinel4rust::model::value::mutant_key`
+  - `sentinel4rust::model::timestamp` -> `sentinel4rust::model::value::timestamp`
+  - `sentinel4rust::model::outcome_kind` -> `sentinel4rust::model::branch::outcome_kind`
+  - `sentinel4rust::protocol::mutants::unreadable_list` -> `sentinel4rust::model::unreadable_list`
+  - `sentinel4rust_cli::system::work_dir` -> `sentinel4rust_cli::layout::work_dir`
+
 ## [0.4.0] — 2026-12-07
 
 A run's `mutants.out` enters the types that read it through their

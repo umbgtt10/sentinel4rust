@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::commit_hash::CommitHash;
+use sentinel4rust::model::value::commit_hash::CommitHash;
 
 const HASH: &str = "0123456789abcdef0123456789abcdef01234567";
 

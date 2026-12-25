@@ -38,11 +38,10 @@ A workspace of three members, with a virtual root that holds no package:
 | `cli/` | package `sentinel4rust`: the `sentinel4rust` binary and a library, `sentinel4rust_cli` -- the command line, `EntryPoint` and every implementation of the core's contracts. Depends on the core only. |
 | `xtask/` | gate orchestration, run as `cargo xtask`. `publish = false`. |
 
-`core/src/` is `traits/`, `model/` (`branch/`, `github/`, `onboarding/`, `toml/`), `patrol/` (the loop and discovery)
-and `protocol/` (`git/`, `mutants/`, `unit/`: what the tools answer, read as text); `cli/src/` is `invocation/` (the
-command line, `EntryPoint`, `GithubAccess`) and `system/` (`process/`, `git/`, `github/`, `mutants/`, `unit/` and
-`work_dir.rs`); each `tests/` mirrors its
-`src/`. The binary is installed with `cargo install --path cli --locked`. `deploy/` holds the systemd unit, the set-up
+`core/src/` is `traits/`, `model/` (`branch/`, `github/`, `onboarding/`, `toml/`, `value/`), `patrol/` (the loop and
+discovery) and `protocol/` (`git/`, `mutants/`, `unit/`: what the tools answer, read as text); `cli/src/` is
+`invocation/` (the command line, `EntryPoint`, `GithubAccess`), `layout/` (`WorkDir`, every path under the work
+directory) and `system/` (`process/`, `git/`, `github/`, `mutants/`, `unit/`); each `tests/` mirrors its `src/`. The binary is installed with `cargo install --path cli --locked`. `deploy/` holds the systemd unit, the set-up
 notes, the access check and the example roster.
 
 ## Quality Gates

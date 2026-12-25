@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::traits::clock::Clock;
 use sentinel4rust_cli::system::process::system_clock::SystemClock;
 

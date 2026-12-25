@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::located::Located;
+use sentinel4rust::model::value::located::Located;
 
 #[test]
 fn base_of_a_file_name_with_a_colon_keeps_the_colon_in_the_file() {

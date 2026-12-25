@@ -7,6 +7,7 @@
 pub mod branch_constants;
 pub mod branch_file;
 pub mod branch_layout;
+pub mod outcome_kind;
 pub mod publication;
 pub mod record_currency;
 pub mod record_error;

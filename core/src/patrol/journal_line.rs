@@ -14,7 +14,7 @@ use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::onboarding::roster::Roster;
 use crate::model::round_step::RoundStep;
 use crate::model::skip_reason::SkipReason;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::timestamp::Timestamp;
 use crate::patrol::timeout_warning::TimeoutWarning;
 
 /// The journal's lines: one at start, one per visit (`docs/ARCHITECTURE.md`).

@@ -2,8 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::key_changes::KeyChanges;
-use sentinel4rust::model::mutant_key::MutantKey;
+use sentinel4rust::model::value::key_changes::KeyChanges;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 
 fn keys(lines: &[&str]) -> Vec<String> {
     let lines: Vec<String> = lines.iter().map(ToString::to_string).collect();

@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::in_memory_mutants_out::InMemoryMutantsOut;
-use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::model::value::counts::MutantCounts;
 use sentinel4rust::protocol::mutants::mutants_out_lists::MutantsOutLists;
 
 // The four lists cargo-mutants 27.1.0 wrote on 2026-10-25, unedited, for the

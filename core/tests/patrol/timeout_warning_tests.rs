@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::counts::MutantCounts;
+use sentinel4rust::model::value::counts::MutantCounts;
 use sentinel4rust::patrol::timeout_warning::TimeoutWarning;
 
 fn counts(caught: u64, timeout: u64) -> MutantCounts {

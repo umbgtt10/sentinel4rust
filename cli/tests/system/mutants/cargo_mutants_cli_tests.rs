@@ -5,14 +5,14 @@
 use crate::support::temp_dir::TempDir;
 use sentinel4rust::model::command::Command;
 use sentinel4rust::model::command_result::CommandResult;
-use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::model::value::counts::MutantCounts;
 use sentinel4rust::protocol::mutants::log_tail::LogTail;
 use sentinel4rust::traits::command_runner::CommandRunner;
 use sentinel4rust::traits::mutation_runner::MutationRunner;
+use sentinel4rust_cli::layout::work_dir::WorkDir;
 use sentinel4rust_cli::system::mutants::cargo_mutants_cli::CargoMutantsCli;
-use sentinel4rust_cli::system::work_dir::WorkDir;
 use std::cell::RefCell;
 use std::fs;
 use std::path::Path;

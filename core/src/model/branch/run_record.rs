@@ -4,10 +4,10 @@
 
 //! The contents of `summary.toml`.
 
-use crate::model::commit_hash::CommitHash;
-use crate::model::counts::MutantCounts;
-use crate::model::outcome_kind::OutcomeKind;
-use crate::model::timestamp::Timestamp;
+use crate::model::branch::outcome_kind::OutcomeKind;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::counts::MutantCounts;
+use crate::model::value::timestamp::Timestamp;
 use alloc::string::String;
 
 /// The contents of `summary.toml`.
