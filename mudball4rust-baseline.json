@@ -1,0 +1,22 @@
+{
+  "figures": [
+    {
+      "nccd": 3.5504250651140383,
+      "scope": "sentinel4rust-core"
+    },
+    {
+      "nccd": 4.041659164357611,
+      "scope": "sentinel4rust"
+    },
+    {
+      "nccd": 1.656167456967124,
+      "scope": "xtask"
+    },
+    {
+      "nccd": 35.54640542761519,
+      "scope": "workspace"
+    }
+  ],
+  "findings": [],
+  "version": 1
+}

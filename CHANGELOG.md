@@ -24,6 +24,9 @@ as cargo-mudball4rust asks; nothing else changes.
   - `sentinel4rust::model::outcome_kind` -> `sentinel4rust::model::branch::outcome_kind`
   - `sentinel4rust::protocol::mutants::unreadable_list` -> `sentinel4rust::model::unreadable_list`
   - `sentinel4rust_cli::system::work_dir` -> `sentinel4rust_cli::layout::work_dir`
+- Stage 2 runs cargo-mudball4rust right behind cargo-shear, on serge4rust 0.3.6: every import between a crate's
+  files, and every dependency between the workspace's crates, follows the folder tree as one DAG, and no crate's
+  figure rises above `mudball4rust-baseline.json`, which holds no offence. CI installs the tool.
 
 ## [0.4.0] — 2026-12-07
 
