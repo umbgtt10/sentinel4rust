@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::run_records::record;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::branch::record_error::RecordError;
 use sentinel4rust::model::branch::summary_toml::SummaryToml;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
 
 // A record written before the test timeout was recorded, or of a run whose
 // debug log did not say it, has none.

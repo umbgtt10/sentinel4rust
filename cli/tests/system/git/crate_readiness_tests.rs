@@ -5,8 +5,8 @@
 use crate::support::scripted_runner::ScriptedRunner;
 use crate::support::scripted_runner::failed;
 use crate::support::scripted_runner::ok;
-use sentinel4rust::model::commit_hash::CommitHash;
 use sentinel4rust::model::skip_reason::SkipReason;
+use sentinel4rust::model::value::commit_hash::CommitHash;
 use sentinel4rust_cli::system::git::crate_readiness::CrateReadiness;
 use sentinel4rust_cli::system::git::git_runner::GitRunner;
 use std::path::Path;

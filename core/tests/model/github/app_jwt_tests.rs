@@ -4,7 +4,7 @@
 
 use sentinel4rust::model::github::app_jwt::AppJwt;
 use sentinel4rust::model::github::base64::Base64;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 
 #[test]
 fn signing_input_is_the_rs256_header_and_claims_a_minute_back_nine_ahead() {

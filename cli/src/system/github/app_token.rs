@@ -17,7 +17,7 @@ use sentinel4rust::model::command::Command;
 use sentinel4rust::model::github::app_jwt::AppJwt;
 use sentinel4rust::model::github::discovery_error::DiscoveryError;
 use sentinel4rust::model::onboarding::github_app::GithubApp;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::traits::clock::Clock;
 use sentinel4rust::traits::command_runner::CommandRunner;
 use serde_json::Value;

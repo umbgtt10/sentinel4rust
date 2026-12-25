@@ -8,8 +8,8 @@ use std::path::Path;
 
 use crate::system::git::git_constants::LOCAL_TIMEOUT;
 use crate::system::git::git_runner::GitRunner;
-use sentinel4rust::model::commit_hash::CommitHash;
 use sentinel4rust::model::skip_reason::SkipReason;
+use sentinel4rust::model::value::commit_hash::CommitHash;
 use sentinel4rust::protocol::git::outside_paths::OutsidePaths;
 
 /// Whether a commit is a crate with cargo-mutants filters (`ADR-FiltersLiveInEachRepository`).

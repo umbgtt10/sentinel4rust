@@ -8,8 +8,8 @@ use alloc::collections::BTreeSet;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use crate::model::mutant_key::MutantKey;
 use crate::model::run_outcome::RunOutcome;
+use crate::model::value::mutant_key::MutantKey;
 
 /// Picks the survivors a run found that the previous record did not, and folds a second look at them back into the
 /// run: a flaky test that let a mutant through once rarely does twice.

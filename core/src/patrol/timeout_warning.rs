@@ -4,7 +4,7 @@
 
 //! A completed run whose timeouts outnumber its caught mutants.
 
-use crate::model::counts::MutantCounts;
+use crate::model::value::counts::MutantCounts;
 
 /// The warning's name, as the journal and the status pass write it: `warning=timeouts-outnumber-caught`.
 const TIMEOUTS_OUTNUMBER_CAUGHT: &str = "timeouts-outnumber-caught";

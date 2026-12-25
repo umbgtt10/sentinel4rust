@@ -6,7 +6,7 @@ How a `sentinel4rust` process flows through the code, module by module. The deci
 Two crates hold it. `core/` -- package `sentinel4rust-core`, library `sentinel4rust` -- is the logic: `traits/`,
 `model/`, `patrol/` and `protocol/`, `#![no_std]`, with no dependency and no technology
 ([ADR-TechnologyFreeCore](ADRs/ADR-TechnologyFreeCore.md)). `cli/` -- package `sentinel4rust`, library
-`sentinel4rust_cli` -- is the binary: `invocation/` and `system/`, every implementation of the core's contracts.
+`sentinel4rust_cli` -- is the binary: `invocation/`, `layout/` and `system/`, every implementation of the core's contracts.
 `cli` depends on the core, never the reverse.
 
 ## The pipeline
@@ -85,18 +85,20 @@ so the loop is tested with fakes and no clock ([ADR-InjectedTime](ADRs/ADR-Injec
 
 ## core: `model/` -- the data the contracts carry
 
-- **Values:** `CommitHash` (40 hex digits, trimmed, lowercased), `Timestamp` (seconds since the epoch, RFC 3339
-  without a time-zone library), `MutantKey` and `Located` (a mutant without and with its position,
+- **`value/`** -- the values: `CommitHash` (40 hex digits, trimmed, lowercased), `Timestamp` (seconds since the
+  epoch, RFC 3339 without a time-zone library), `MutantKey` and `Located` (a mutant without and with its position,
   [ADR-PositionFreeMutantKeys](ADRs/ADR-PositionFreeMutantKeys.md)), `KeyChanges` (new and gone), `MutantCounts`.
 - **Contract data:** `Command` (its directory as text) and `CommandResult`; `Snapshot` and `SyncError` (what a
-  fetch found, or why it did not); `CheckoutError`, `PublishError`; `MutationRun` and `RunOutcome` (what a run
-  produced); `OutcomeKind`, `SkipReason` and `RoundStep` (what a visit did, with its journal name).
+  fetch found, or why it did not); `CheckoutError`, `PublishError`, `UnreadableList` (a `mutants.out` list that
+  could not be read); `MutationRun` and `RunOutcome` (what a run produced); `SkipReason` and `RoundStep` (what a
+  visit did, with its journal name).
 - **`branch/`** -- what the results repository holds for one repository
   ([ADR-SharedResultsRepository](ADRs/ADR-SharedResultsRepository.md)): the
   `RunRecord` and `Publication` records, `RecordState` (absent, present or unreadable), `SummaryToml` (render and
   parse, schema 1), `RecordCurrency`, `BranchLayout`
   (the root README and the files under the repository's folder, as `BranchFile`s, and the commit message led by the
-  folder), `RecordError`, and `KIND_FULL`.
+  folder), `RecordError`, `OutcomeKind` (the outcome a record publishes, with its name in `summary.toml` and the
+  journal), and `KIND_FULL`.
 - **`onboarding/`** -- the roster: `Roster` (its `work_dir` and `results_url` as text), `OnboardedRepo` and
   `GithubApp` records, `TomlRoster` (parse and validate), `GithubAppToml` (the three `github_app_*` keys, all or
   none), `RepoNames` (what may name a repository and its branch) and `RosterError`.
@@ -140,10 +142,13 @@ Text in, the core's data out; no tool is run here.
   `TestTimeoutLine` reads the test timeout cargo-mutants set out of `debug.log`, the one file that states it.
 - **`unit/`** -- `JobToml` and `ResultToml`, the files the service and its run unit hand each other, and `JobError`.
 
-## cli: `system/` -- the real implementations
+## cli: `layout/` -- the work directory
 
 `WorkDir` owns every path under the roster's `work_dir`: `repos/<name>.git`, `results.git`, `runs/<name>`,
-`stage/<name>`, `out/<name>`, `tmp/<name>`, `jobs/`.
+`stage/<name>`, `out/<name>`, `tmp/<name>`, `jobs/`. `EntryPoint` builds it, and `system/`'s git and cargo-mutants
+parts take their paths from it.
+
+## cli: `system/` -- the real implementations
 
 - **`process/`** -- `SystemCommandRunner` spawns each command in its own process group with piped output, drains
   stdout and stderr on `StreamReader` threads -- keeping only a tail when the command sets a capture limit, as
@@ -231,8 +236,8 @@ mutant that loops -- and stage 2's end-to-end gate runs them.
 ## Gates
 
 `just stage1`: `cargo fmt`, clippy (pedantic, `-D warnings`, all targets), the tests. `just stage2` is `cargo xtask
-stage2`: the technology-free core, stern4rust, cargo-shear, dry4rust, crap4rust, twin4rust, iceberg4rust,
-the end-to-end gate, and cargo-deny last. The gates come from serge4rust 0.3.2, which `xtask/src/main.rs` sets with
-this repository's constants; the `xtask` keeps two `Gate` implementations of its own against serge4rust's
-`CommandRunner`, the end-to-end gate and the iceberg gate, tested with the fake in `xtask/tests/gates/support/`,
-`FakeCommandRunner`; CLAUDE.md lists the gates' settings.
+stage2`: the technology-free core, stern4rust, grout4rust, shuck4rust, cargo-shear, mudball4rust, dry4rust,
+crap4rust, twin4rust, iceberg4rust, the end-to-end gate, and cargo-deny last. The gates come from serge4rust 0.3.6,
+which `xtask/src/main.rs` sets with this repository's constants; the `xtask` keeps two `Gate` implementations of its
+own against serge4rust's `CommandRunner`, the end-to-end gate and the iceberg gate, tested with the fake in
+`xtask/tests/gates/support/`, `FakeCommandRunner`; CLAUDE.md lists the gates' settings.

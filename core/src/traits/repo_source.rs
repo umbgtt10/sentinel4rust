@@ -7,11 +7,11 @@
 use alloc::string::String;
 
 use crate::model::checkout_error::CheckoutError;
-use crate::model::commit_hash::CommitHash;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::snapshot::Snapshot;
 use crate::model::sync_error::SyncError;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::timestamp::Timestamp;
 
 /// Reads repositories.
 pub trait RepoSource {

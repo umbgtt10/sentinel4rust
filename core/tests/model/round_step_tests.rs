@@ -2,11 +2,11 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::round_step::RoundStep;
 use sentinel4rust::model::skip_reason::SkipReason;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
 
 fn every_step() -> [RoundStep; 6] {
     let head = CommitHash::parse(&"a".repeat(40)).unwrap();

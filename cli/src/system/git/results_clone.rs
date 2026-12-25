@@ -8,18 +8,18 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::layout::work_dir::WorkDir;
 use crate::system::git::bare_clone::BareClone;
 use crate::system::git::git_constants::{NETWORK_TIMEOUT, RESULTS_REMOTE_REF};
 use crate::system::git::git_runner::GitRunner;
 use crate::system::git::plumbing_commit::PlumbingCommit;
 use crate::system::git::record_reader::RecordReader;
-use crate::system::work_dir::WorkDir;
 use sentinel4rust::model::branch::publication::Publication;
 use sentinel4rust::model::branch::record_state::RecordState;
-use sentinel4rust::model::mutant_key::MutantKey;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::publish_error::PublishError;
 use sentinel4rust::model::sync_error::SyncError;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 use sentinel4rust::protocol::git::remote_listing::RemoteListing;
 use sentinel4rust::protocol::git::unreachable_classifier::UnreachableClassifier;
 

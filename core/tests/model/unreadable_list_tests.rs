@@ -2,7 +2,7 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::protocol::mutants::unreadable_list::UnreadableList;
+use sentinel4rust::model::unreadable_list::UnreadableList;
 
 #[test]
 fn to_string_names_the_list_and_why() {

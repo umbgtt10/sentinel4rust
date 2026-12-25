@@ -9,7 +9,7 @@ use alloc::format;
 use alloc::string::String;
 
 use crate::model::github::base64::Base64;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::timestamp::Timestamp;
 
 /// `{"alg":"RS256","typ":"JWT"}`, encoded.
 const HEADER: &str = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9";

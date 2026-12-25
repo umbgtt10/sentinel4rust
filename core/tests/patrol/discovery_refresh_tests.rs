@@ -7,7 +7,7 @@ use sentinel4rust::model::github::discovered_repo::DiscoveredRepo;
 use sentinel4rust::model::github::discovery_error::DiscoveryError;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::onboarding::toml_roster::TomlRoster;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::patrol::discovery_refresh::DiscoveryRefresh;
 use sentinel4rust::traits::repo_discovery::RepoDiscovery;
 use std::rc::Rc;

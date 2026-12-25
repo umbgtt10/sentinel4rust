@@ -2,8 +2,8 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::patrol::patrol_constants::MAX_BACKOFF;
 use sentinel4rust::patrol::repo_state::RepoState;
 use std::time::Duration;

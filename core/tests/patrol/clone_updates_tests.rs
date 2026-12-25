@@ -5,7 +5,7 @@
 use crate::support::world::World;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::sync_error::SyncError;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::patrol::clone_updates::CloneUpdates;
 use sentinel4rust::patrol::schedule::Schedule;
 use std::rc::Rc;

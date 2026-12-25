@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
-use sentinel4rust_cli::system::work_dir::WorkDir;
+use sentinel4rust_cli::layout::work_dir::WorkDir;
 use std::path::Path;
 use std::path::PathBuf;
 use std::time::Duration;

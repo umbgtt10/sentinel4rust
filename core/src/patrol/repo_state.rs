@@ -6,8 +6,8 @@
 
 use core::time::Duration;
 
-use crate::model::commit_hash::CommitHash;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::timestamp::Timestamp;
 use crate::patrol::patrol_constants::MAX_BACKOFF;
 
 /// What the last visit found wrong that waits out the cap and is logged once.

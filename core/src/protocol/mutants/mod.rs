@@ -14,4 +14,3 @@ pub mod missing_dependency_classifier;
 pub mod mutants_out_lists;
 pub mod outcome_interpreter;
 pub mod test_timeout_line;
-pub mod unreadable_list;

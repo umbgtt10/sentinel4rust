@@ -12,15 +12,15 @@ use core::time::Duration;
 
 use crate::model::branch::record_currency::RecordCurrency;
 use crate::model::branch::record_state::RecordState;
-use crate::model::commit_hash::CommitHash;
-use crate::model::mutant_key::MutantKey;
 use crate::model::onboarding::onboarded_repo::OnboardedRepo;
 use crate::model::onboarding::roster::Roster;
 use crate::model::round_step::RoundStep;
 use crate::model::skip_reason::SkipReason;
 use crate::model::snapshot::Snapshot;
 use crate::model::sync_error::SyncError;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::mutant_key::MutantKey;
+use crate::model::value::timestamp::Timestamp;
 use crate::patrol::baseline_retry::BaselineRetry;
 use crate::patrol::clone_updates::CloneUpdates;
 use crate::patrol::dependencies::Dependencies;

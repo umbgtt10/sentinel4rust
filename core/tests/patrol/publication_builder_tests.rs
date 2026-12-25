@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: MIT
 
 use sentinel4rust::model::branch::branch_constants::KIND_FULL;
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
-use sentinel4rust::model::mutant_key::MutantKey;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::mutation_run::MutationRun;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
 use sentinel4rust::model::run_outcome::RunOutcome;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::mutant_key::MutantKey;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::patrol::publication_builder::PublicationBuilder;
 
 const FINISHED: i64 = 1_792_803_600;

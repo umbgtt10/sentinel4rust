@@ -4,8 +4,6 @@
 
 use sentinel4rust::model::branch::publication::Publication;
 use sentinel4rust::model::checkout_error::CheckoutError;
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::github::discovered_repo::DiscoveredRepo;
 use sentinel4rust::model::github::discovery_error::DiscoveryError;
 use sentinel4rust::model::mutation_run::MutationRun;
@@ -14,7 +12,9 @@ use sentinel4rust::model::publish_error::PublishError;
 use sentinel4rust::model::run_outcome::RunOutcome;
 use sentinel4rust::model::snapshot::Snapshot;
 use sentinel4rust::model::sync_error::SyncError;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::traits::clock::Clock;
 use sentinel4rust::traits::journal::Journal;
 use sentinel4rust::traits::mutation_runner::MutationRunner;

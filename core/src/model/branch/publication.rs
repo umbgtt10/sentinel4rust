@@ -5,7 +5,7 @@
 //! Everything written to the results repository for one commit.
 
 use crate::model::branch::run_record::RunRecord;
-use crate::model::mutant_key::MutantKey;
+use crate::model::value::mutant_key::MutantKey;
 use alloc::string::String;
 use alloc::vec::Vec;
 

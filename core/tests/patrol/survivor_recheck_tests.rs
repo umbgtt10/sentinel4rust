@@ -2,9 +2,9 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::counts::MutantCounts;
-use sentinel4rust::model::mutant_key::MutantKey;
 use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 use sentinel4rust::patrol::survivor_recheck::SurvivorRecheck;
 
 const KEPT: &str = "src/a.rs:2:1: replace f -> bool with true";

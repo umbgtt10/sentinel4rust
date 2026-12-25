@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::run_records::record;
+use sentinel4rust::model::branch::outcome_kind::OutcomeKind;
 use sentinel4rust::model::branch::record_currency::RecordCurrency;
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::outcome_kind::OutcomeKind;
+use sentinel4rust::model::value::commit_hash::CommitHash;
 
 const INSTALLED: &str = "cargo-mutants 27.1.0";
 

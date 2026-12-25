@@ -2,13 +2,13 @@
 // Licensed under the MIT License
 // SPDX-License-Identifier: MIT
 
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::round_step::RoundStep;
 use sentinel4rust::model::run_outcome::RunOutcome;
 use sentinel4rust::model::skip_reason::SkipReason;
-use sentinel4rust::model::timestamp::Timestamp;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::timestamp::Timestamp;
 use sentinel4rust::patrol::next::Next;
 use sentinel4rust::patrol::patrol_constants::MAX_BACKOFF;
 use sentinel4rust::patrol::schedule::Schedule;

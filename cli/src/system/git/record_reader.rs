@@ -11,7 +11,7 @@ use crate::system::git::git_runner::GitRunner;
 use sentinel4rust::model::branch::record_error::RecordError;
 use sentinel4rust::model::branch::record_state::RecordState;
 use sentinel4rust::model::branch::summary_toml::SummaryToml;
-use sentinel4rust::model::mutant_key::MutantKey;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 
 /// Reads a repository's `summary.toml` and `missed.txt` off the fetched results branch, in its folder.
 #[derive(Clone)]

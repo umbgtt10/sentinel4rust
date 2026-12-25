@@ -5,15 +5,15 @@
 //! What a run publishes.
 
 use crate::model::branch::branch_constants::KIND_FULL;
+use crate::model::branch::outcome_kind::OutcomeKind;
 use crate::model::branch::publication::Publication;
 use crate::model::branch::run_record::RunRecord;
-use crate::model::commit_hash::CommitHash;
-use crate::model::counts::MutantCounts;
-use crate::model::mutant_key::MutantKey;
 use crate::model::mutation_run::MutationRun;
-use crate::model::outcome_kind::OutcomeKind;
 use crate::model::run_outcome::RunOutcome;
-use crate::model::timestamp::Timestamp;
+use crate::model::value::commit_hash::CommitHash;
+use crate::model::value::counts::MutantCounts;
+use crate::model::value::mutant_key::MutantKey;
+use crate::model::value::timestamp::Timestamp;
 use alloc::string::String;
 use alloc::string::ToString;
 use alloc::vec::Vec;

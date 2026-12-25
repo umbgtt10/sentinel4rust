@@ -4,11 +4,11 @@
 
 use crate::support::world::World;
 use sentinel4rust::model::checkout_error::CheckoutError;
-use sentinel4rust::model::commit_hash::CommitHash;
-use sentinel4rust::model::counts::MutantCounts;
-use sentinel4rust::model::mutant_key::MutantKey;
 use sentinel4rust::model::onboarding::onboarded_repo::OnboardedRepo;
 use sentinel4rust::model::run_outcome::RunOutcome;
+use sentinel4rust::model::value::commit_hash::CommitHash;
+use sentinel4rust::model::value::counts::MutantCounts;
+use sentinel4rust::model::value::mutant_key::MutantKey;
 use sentinel4rust::patrol::baseline_retry::BaselineRetry;
 use std::rc::Rc;
 use std::time::Duration;

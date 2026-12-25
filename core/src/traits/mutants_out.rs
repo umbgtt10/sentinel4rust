@@ -6,7 +6,7 @@
 
 use alloc::string::String;
 
-use crate::protocol::mutants::unreadable_list::UnreadableList;
+use crate::model::unreadable_list::UnreadableList;
 
 /// Reads the lists one cargo-mutants run wrote.
 pub trait MutantsOut {
